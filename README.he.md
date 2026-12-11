@@ -16,6 +16,7 @@
 - תיקוני באגים
 - תמיכה ב-OMEMO ב-Jabber
 - שיחות קוליות ב-Jabber
+- שיחות קוליות ב-OSCAR/ICQ (עם JasmineNG, ‏QipIM ו-Jimm)
 - העברת קבצים ב-Jabber
 - העברת קבצים ב-OSCAR/ICQ באמצעות ARS Proxy
 - העברת קבצים ב-OSCAR באמצעות Open OSCAR File Upload API (נתמך ב-Jimm.Online)

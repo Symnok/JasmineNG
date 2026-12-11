@@ -45,6 +45,8 @@ public class ICQMessage {
     public int type;
     public boolean use_proxy;
     public String verified_ip;
+    /** A part of a voice call signal, see {@link IcqVoice}. */
+    public byte[] voice;
     long timestamp;
 
     public ICQMessage(ByteBuffer buffer) {
@@ -145,6 +147,11 @@ public class ICQMessage {
                         }
                         return;
                     }
+                    return;
+                }
+                if (guid.equalsIgnoreCase(IcqVoice.CAPABILITY)) {
+                    TLV part = new TLVList(tlvData, tlvData.writePos - tlvData.readPos, true).getTLV(0x2711);
+                    this.voice = part == null ? new byte[0] : part.getData().getBytes();
                     return;
                 }
                 tlvData.skip(10);

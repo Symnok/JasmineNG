@@ -29,6 +29,8 @@ import android.widget.Toast;
 
 import java.io.File;
 
+import ru.ivansuper.jasmin.jabber.calls.CallPeers;
+import ru.ivansuper.jasmin.jabber.calls.CallsEdition;
 import ru.ivansuper.jasmin.ChatAdapter;
 import ru.ivansuper.jasmin.ContactHistoryActivity;
 import ru.ivansuper.jasmin.ContactlistItem;
@@ -526,6 +528,7 @@ public class ICQChatActivity extends Chat {
             avatar.setVisibility(View.GONE);
         }
 
+        findViewById(R.id.chat_actions).setVisibility(contact.profile.voice.canCall(contact) ? View.VISIBLE : View.GONE);
         if (contact.typing) {
             typing_field.setImageDrawable(resources.typing);
         } else {
@@ -660,6 +663,24 @@ public class ICQChatActivity extends Chat {
             public void onClick(View view) {
                 ICQChatActivity.this.removeDialog(1);
                 ICQChatActivity.this.showDialog(1);
+            }
+        });
+        // of the header's icons ICQ has the call only
+        findViewById(R.id.chat_omemo_icon).setVisibility(View.GONE);
+        findViewById(R.id.chat_more_icon).setVisibility(View.GONE);
+        findViewById(R.id.chat_info_icon).setVisibility(View.GONE);
+        ImageView call = (ImageView) findViewById(R.id.chat_call_icon);
+        call.setColorFilter(ColorScheme.getColor(12)); // as the contact's name
+        call.setContentDescription(resources.getString("s_call_voice"));
+        HeaderMenu.ripple(call);
+        call.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if (contact.profile.connected) {
+                    CallsEdition.start(ICQChatActivity.this.ACTIVITY, CallPeers.icqAccount(contact.profile), contact.ID);
+                } else {
+                    contact.profile.makeShortToast(resources.getString("s_omemo_go_online"));
+                }
             }
         });
         this.send = (Button) findViewById(R.id.send);

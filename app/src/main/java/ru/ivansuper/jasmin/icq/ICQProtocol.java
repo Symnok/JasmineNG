@@ -464,6 +464,9 @@ public class ICQProtocol {
         buffer.write(utilities.hexStringToBytesArray("1A093C6CD7FD4EC59D51A6474E34F5A0"));
         buffer.write(utilities.hexStringToBytesArray("094600004C7F11D18222444553540000"));
         buffer.write(utilities.hexStringToBytesArray("0946134D4C7F11D18222444553540000"));
+        if (ru.ivansuper.jasmin.jabber.calls.IcqRelay.enabled()) {
+            buffer.write(utilities.hexStringToBytesArray(IcqVoice.CAPABILITY));
+        }
         if (x != -1) {
             buffer.write(utilities.hexStringToBytesArray(xstatus.guids[x]));
         }

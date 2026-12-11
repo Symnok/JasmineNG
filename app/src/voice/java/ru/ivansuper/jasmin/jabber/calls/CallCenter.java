@@ -264,6 +264,8 @@ public final class CallCenter implements Calls.Ui {
                 return str("s_call_r_other_device");
             case "Calls are not available":
                 return str("s_call_r_unavailable");
+            case "No relay":
+                return str("s_call_r_need_relay");
             case "No relay server":
                 return str("s_call_r_no_relay");
             default:

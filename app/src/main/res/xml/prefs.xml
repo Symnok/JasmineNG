@@ -402,6 +402,14 @@
             android:defaultValue="true"
             android:key="ms_auth_request_presence" />
     </PreferenceScreen>
+    <PreferenceScreen android:key="ms_icq_calls_screen">
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="ms_icq_calls" />
+        <Preference android:key="ms_icq_calls_relay" />
+        <Preference android:key="ms_icq_calls_check" />
+        <ru.ivansuper.jasmin.Preferences.TextPreference android:key="ms_icq_calls_info" />
+    </PreferenceScreen>
     <PreferenceScreen android:key="ms_backup">
         <Preference android:key="ms_backup_accounts" />
         <Preference android:key="ms_restore_accounts" />

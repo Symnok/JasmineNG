@@ -15,6 +15,7 @@ ICQ messages can be encrypted end-to-end: see [ENCRYPTION.md](ENCRYPTION.md).
 - Bug fixes
 - OMEMO support for Jabber
 - Voice calls for Jabber
+- Voice calls for OSCAR/ICQ (with JasmineNG, QipIM and Jimm)
 - File transfer for Jabber
 - File transfer for OSCAR/ICQ using ARS Proxy
 - File transfer for OSCAR using the Open OSCAR File Upload API (supported by Jimm.Online)

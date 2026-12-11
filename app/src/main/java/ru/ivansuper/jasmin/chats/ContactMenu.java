@@ -15,6 +15,7 @@ import ru.ivansuper.jasmin.icq.ICQContact;
 import ru.ivansuper.jasmin.icq.ICQGroup;
 import ru.ivansuper.jasmin.jabber.JContact;
 import ru.ivansuper.jasmin.jabber.JProtocol;
+import ru.ivansuper.jasmin.jabber.calls.CallPeers;
 import ru.ivansuper.jasmin.jabber.calls.CallsEdition;
 import ru.ivansuper.jasmin.locale.Locale;
 import ru.ivansuper.jasmin.resources;
@@ -65,6 +66,9 @@ public final class ContactMenu {
             if (c.added) {
                 put(a, "s_do_rename", 10);
                 put(a, "s_move", MOVE_ICQ);
+            }
+            if (c.profile.connected && c.profile.voice.canCall(c)) {
+                put(a, "s_call_voice", CALL);
             }
             marks(a, c);
             return a;
@@ -215,7 +219,11 @@ public final class ContactMenu {
                 mark(ContactMarks.BOT, c, !ContactMarks.has(ContactMarks.BOT, c), null);
                 return true;
             case CALL:
-                CallsEdition.start(ctx, jabber.profile.getFullJID(), jabber.ID);
+                if (icq != null) {
+                    CallsEdition.start(ctx, CallPeers.icqAccount(icq.profile), icq.ID);
+                } else {
+                    CallsEdition.start(ctx, jabber.profile.getFullJID(), jabber.ID);
+                }
                 return true;
             case REQUEST_PRESENCE:
                 jabber.profile.doRequestPresence(jabber);

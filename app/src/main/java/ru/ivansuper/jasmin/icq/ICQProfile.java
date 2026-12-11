@@ -86,6 +86,8 @@ public class ICQProfile extends IMProfile {
     private final ICQContact temp_info_container = new ICQContact();
     public byte[] buddy_hash;
     public String password;
+    /** Voice calls. */
+    public final IcqVoice voice = new IcqVoice(this);
     /** Server, port, authentication method and file transfer proxy of this profile. */
     public OscarNetwork network = new OscarNetwork();
     public SharedPreferences sp;
@@ -1010,6 +1012,48 @@ public class ICQProfile extends IMProfile {
         authLine(contact, hst);
     }
 
+    /** A line about a voice call in the contact's chat; a missed one is announced like a message. */
+    public final void callNote(final String peer, final String text, final boolean missed) {
+        this.svc.runOnUi(new Runnable() {
+            @Override
+            public void run() {
+                ICQContact contact = contactlist.getContactByUIN(peer);
+                if (contact == null) {
+                    return;
+                }
+                HistoryItem hst = new HistoryItem(System.currentTimeMillis());
+                hst.message = text;
+                hst.contact = contact;
+                if (missed) {
+                    hst.direction = 1;
+                    if (!ICQChatActivity.VISIBLE || ICQChatActivity.contact != contact) {
+                        contact.setHasUnreadMessages();
+                        if (PreferenceTable.multi_notify) {
+                            svc.showPersonalMessageNotify(contact.name + "/" + nickname, text, true, utilities.getHash(contact), contact);
+                        } else {
+                            svc.putMessageNotify(contact, contact.name, text);
+                        }
+                        svc.last_contact_for_non_multi_notify = contact;
+                    }
+                } else {
+                    hst.confirmed = true;
+                }
+                contact.loadLastHistory();
+                contact.history.add(hst);
+                contact.writeMessageToHistory(hst);
+                if (missed) {
+                    svc.handleIncomingMessage(hst);
+                    if (!contact.isChating) {
+                        putIntoOpenedChats(contact);
+                    }
+                    remakeContactList();
+                } else {
+                    svc.handleChatNeedRefresh(contact);
+                }
+            }
+        });
+    }
+
     private void authLine(ICQContact contact, HistoryItem hst) {
         if (!ICQChatActivity.VISIBLE || ICQChatActivity.contact != contact) {
             contact.setHasUnreadMessages();
@@ -1333,6 +1377,7 @@ public class ICQProfile extends IMProfile {
                     }
                 }
             }
+            this.voice.online(contact);
             TLV tlv6 = list.getTLV(29);
             if (tlv6 != null) {
                 try {
@@ -2159,6 +2204,10 @@ public class ICQProfile extends IMProfile {
         ICQMessage msg = new ICQMessage(buffer);
         if (msg.is_file) {
             handleIncomingFile(msg);
+            return;
+        }
+        if (msg.voice != null) {
+            this.voice.received(msg.sender, msg.voice);
             return;
         }
         ICQContact contact = this.contactlist.getContactByUIN(msg.sender);
@@ -3255,6 +3304,7 @@ public class ICQProfile extends IMProfile {
             this.connectedToBOS = false;
             setConnectionStatus(0);
             this.contactlist.setAllContactsOffline();
+            this.voice.disconnected();
             this.svc.cancelProgress();
             this.svc.removeTimedTask(this.PING_TASK);
             this.svc.removeTimedTask(this.ach_task_1);

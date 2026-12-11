@@ -16,6 +16,7 @@ JasmineNG — клієнт для Android, сумісний з Jabber/XMPP та 
 - Виправлено помилки
 - Підтримка OMEMO у Jabber
 - Голосові дзвінки у Jabber
+- Голосові дзвінки в OSCAR/ICQ (з JasmineNG, QipIM та Jimm)
 - Передавання файлів у Jabber
 - Передавання файлів в OSCAR/ICQ через ARS Proxy
 - Передавання файлів в OSCAR через Open OSCAR File Upload API (підтримується Jimm.Online)

@@ -162,6 +162,7 @@ public final class Calls implements CallEngine {
         long gatherStart, lastCandidate; // b162 ICQ: when the addresses started and last came
         int candidates;                  // b162 ICQ: how many were found
         boolean haveRelay, gatheringDone;
+        boolean noRelay;                 // ICQ: no TURN server was found for it
 
         Call(CallEngine owner, String network, String account, String sid, String peer, boolean outgoing) {
             this.owner = owner;
@@ -869,7 +870,7 @@ public final class Calls implements CallEngine {
         return out;
     }
 
-    private static boolean hasTurn(List<String[]> l) {
+    static boolean hasTurn(List<String[]> l) {
         for (String[] s : l) {
             if (!s[0].startsWith("stun:")) {
                 return true;
@@ -879,7 +880,7 @@ public final class Calls implements CallEngine {
     }
 
     /** One session's server's STUN/TURN services (XEP-0215, logins asked for when restricted). Blocking. */
-    private static List<String[]> serversOf(Link link) {
+    static List<String[]> serversOf(Link link) {
         List<String[]> out = new ArrayList<>();
         String domain = XmlStream.jidDomain(link.bare());
         for (String ns : new String[]{"urn:xmpp:extdisco:2", "urn:xmpp:extdisco:1"}) {

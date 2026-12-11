@@ -170,6 +170,7 @@ public class SettingsActivity extends PreferenceActivity {
      */
     private void proceedSetup(PreferenceScreen prefs) {
         ru.ivansuper.jasmin.Preferences.Backup.attach(this, prefs);
+        ru.ivansuper.jasmin.Preferences.IcqCallsSettings.attach(this, prefs);
         final Locker locker = new Locker();
 
         final Preference p = prefs.findPreference("ms_chats_at_top");

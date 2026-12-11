@@ -120,9 +120,7 @@ public class CallActivity extends Activity implements CallCenter.Listener {
     private String pendingContact, pendingAccount;
 
     private void placeCall() {
-        ru.ivansuper.jasmin.jabber.JProfile p = CallPeers.profile(pendingAccount);
-        Calls calls = p == null ? null : p.extras.calls();
-        if (calls == null || calls.call(pendingContact) == null) {
+        if (!CallPeers.call(pendingAccount, pendingContact)) {
             Toast.makeText(this, CallCenter.str("s_call_r_unavailable"), Toast.LENGTH_LONG).show();
             finish();
             return;
