@@ -1,14 +1,14 @@
 {
     "$schema": "https://jimm.online/store/manifest.schema.json",
     "schema": 1,
-    "id": "JasmineNG",
+    "id": "jasmineng-android",
     "name": "JasmineNG",
-    "summary": "ICQ/OSCAR и Jabber/XMPP IM клиент с поддержкой голосовых звонков и OMEMO на основе JasmineIM" (fork JasmineIM),
+    "summary": "ICQ/OSCAR и Jabber/XMPP IM клиент с поддержкой голосовых звонков и OMEMO на основе JasmineIM (fork JasmineIM)",
     "description": "ICQ/OSCAR и Jabber/XMPP клиент для Android 6+ .\n Код клиента написан с учетом системных требований Андроид 6-17. \n Реализованы все основные функции клиентов ICQ. \b Реализована поддержка нескольких OSCAR аккаунтов от разных серверов. \n",
-    "icon": "https://raw.githubusercontent.com/Symnok/JasmineNG/main/JasmineNG-icon",
+    "icon": "https://raw.githubusercontent.com/Symnok/JasmineNG/main/JasmineNG-icon.png",
     "screenshots": [
-        "https://raw.githubusercontent.com/Symnok/JasmineNG/main/Screenshots/screenshot1.jpg",
-        "https://raw.githubusercontent.com/Symnok/JasmineNG/main/Screenshots/screenshot2.jpg"
+        "https://raw.githubusercontent.com/Symnok/JasmineNG/main/Screenshots/screenshot1.png",
+        "https://raw.githubusercontent.com/Symnok/JasmineNG/main/Screenshots/screenshot2.png"
     ],
     "category": "client",
     "license": "freeware",
