@@ -98,6 +98,8 @@ public class ICQMessage {
                 this.msg_type = tlvData.readWord();
                 tlvData.skip(8);
                 String guid = utilities.convertToHex(tlvData.readBytes(16));
+                Log.i("jasmin/call", "rendezvous from " + this.sender + ": type " + this.msg_type + " " + guid
+                        + " " + (tlvData.writePos - tlvData.readPos) + " bytes");
                 if (guid.equalsIgnoreCase("094613434C7F11D18222444553540000")) {
                     this.is_file = true;
                     if (this.msg_type == 0) {

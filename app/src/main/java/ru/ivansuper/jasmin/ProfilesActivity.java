@@ -7,6 +7,7 @@ import android.content.ServiceConnection;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Gravity;
@@ -14,7 +15,9 @@ import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
@@ -25,6 +28,7 @@ import android.widget.Toast;
 import java.util.Vector;
 
 import ru.ivansuper.jasmin.MMP.MMPProfile;
+import ru.ivansuper.jasmin.Preferences.IcqCallsSettings;
 import ru.ivansuper.jasmin.Service.jasminSvc;
 import ru.ivansuper.jasmin.dialogs.DialogBuilder;
 import ru.ivansuper.jasmin.icq.ICQProfile;
@@ -32,6 +36,8 @@ import ru.ivansuper.jasmin.icq.OscarNetwork;
 import ru.ivansuper.jasmin.jabber.JExtras;
 import ru.ivansuper.jasmin.jabber.JProfile;
 import ru.ivansuper.jasmin.jabber.XmppSrvResolver;
+import ru.ivansuper.jasmin.jabber.calls.CallsEdition;
+import ru.ivansuper.jasmin.jabber.calls.IcqRelay;
 import ru.ivansuper.jasmin.jabber.dns.DNS;
 import ru.ivansuper.jasmin.locale.Locale;
 import ru.ivansuper.jasmin.protocols.IMProfile;
@@ -183,9 +189,14 @@ public class ProfilesActivity extends Activity {
         private final View form;
         private final CheckBox upload;
         private final EditText uploadServer;
+        private final Spinner relay;
+        private final EditText relayTurn;
+        private final EditText relayUser;
+        private final EditText relayPass;
+        private boolean relayJimm;
         private int shownNetwork;
 
-        NetworkForm(View lay, OscarNetwork initial) {
+        NetworkForm(View lay, OscarNetwork initial, String uin) {
             OscarNetwork n = initial == null ? OscarNetwork.preset(OscarNetwork.KICQ) : initial;
             ((TextView) lay.findViewById(R.id.icq_profile_network_label)).setText(resources.getString("s_profile_network"));
             ((TextView) lay.findViewById(R.id.icq_profile_server_label)).setText(resources.getString("s_ms_server"));
@@ -232,6 +243,12 @@ public class ProfilesActivity extends Activity {
             }
             auth.setAdapter(auths);
 
+            relay = lay.findViewById(R.id.icq_profile_relay);
+            relayTurn = lay.findViewById(R.id.icq_profile_relay_turn);
+            relayUser = lay.findViewById(R.id.icq_profile_relay_user);
+            relayPass = lay.findViewById(R.id.icq_profile_relay_pass);
+            setUpRelay(uin, n);
+
             UAdapter nets = spinnerAdapter();
             nets.put(resources.getString("s_profile_network_kicq"), OscarNetwork.KICQ);
             nets.put(resources.getString("s_profile_network_mandarin"), OscarNetwork.MANDARIN);
@@ -254,6 +271,9 @@ public class ProfilesActivity extends Activity {
                     shownNetwork = net;
                     if (net != OscarNetwork.CUSTOM) {
                         fill(OscarNetwork.preset(net));
+                        if (net == OscarNetwork.JIMM) {
+                            fillRelays(IcqRelay.Own.JIMM); // its own relay suits its accounts best
+                        }
                     }
                 }
 
@@ -285,6 +305,158 @@ public class ProfilesActivity extends Activity {
                 form.findViewById(id).setVisibility(on ? View.GONE : View.VISIBLE);
             }
         }
+
+        // -------------------------------------------------------------- the account's own relay for calls
+
+        private void setUpRelay(String uin, OscarNetwork n) {
+            final IcqRelay.Own own = uin == null ? new IcqRelay.Own() : IcqRelay.own(uin);
+            ((TextView) form.findViewById(R.id.icq_profile_relay_label)).setText(resources.getString("s_profile_relay"));
+            relayTurn.setHint(resources.getString("s_icqcall_turn_info"));
+            relayUser.setHint(resources.getString("s_icqcall_turn_user"));
+            relayPass.setHint(resources.getString("s_icqcall_password"));
+            relayTurn.setText(own.turn);
+            relayUser.setText(own.user);
+            relayPass.setText(own.password);
+            for (EditText e : new EditText[]{relayTurn, relayUser, relayPass}) {
+                resources.attachEditText(e);
+            }
+            CheckBox show = form.findViewById(R.id.icq_profile_relay_show);
+            show.setText(resources.getString("s_dialog_show_pass"));
+            show.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                @Override
+                public void onCheckedChanged(CompoundButton b, boolean on) {
+                    relayPass.setInputType(InputType.TYPE_CLASS_TEXT | (on ? InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                            : InputType.TYPE_TEXT_VARIATION_PASSWORD));
+                    relayPass.setSelection(relayPass.length());
+                }
+            });
+            Button check = form.findViewById(R.id.icq_profile_relay_check);
+            resources.attachButtonStyle(check);
+            check.setText(resources.getString("s_ms_icq_calls_check"));
+            check.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    checkRelay();
+                }
+            });
+            // once the list closes, the form scrolls to the field with the focus: let that be here, not at the top
+            final View label = form.findViewById(R.id.icq_profile_relay_label);
+            label.setFocusableInTouchMode(true);
+            relay.setOnTouchListener(new View.OnTouchListener() {
+                @Override
+                public boolean onTouch(View v, MotionEvent e) {
+                    if (e.getAction() == MotionEvent.ACTION_DOWN) {
+                        label.requestFocus();
+                    }
+                    return false;
+                }
+            });
+            relayJimm = IcqRelay.isJimm(n.getServer());
+            fillRelays(own.mode);
+            relay.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                    showRelay();
+                }
+
+                @Override
+                public void onNothingSelected(AdapterView<?> parent) {
+                }
+            });
+            server.setText(n.getServer()); // before the listener: it is empty until now
+            // Jimm.Online's relay is for the accounts of its server only
+            server.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                }
+
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                }
+
+                @Override
+                public void afterTextChanged(Editable s) {
+                    boolean jimm = IcqRelay.isJimm(s.toString());
+                    if (jimm != relayJimm && s.length() > 0) {
+                        relayJimm = jimm;
+                        fillRelays(selectedRelay());
+                    }
+                }
+            });
+        }
+
+        private void fillRelays(int selected) {
+            UAdapter list = spinnerAdapter();
+            list.put(resources.getString("s_profile_relay_general"), IcqRelay.Own.GENERAL);
+            list.put(resources.getString("s_profile_relay_turn"), IcqRelay.Own.TURN);
+            if (relayJimm) {
+                list.put(resources.getString("s_profile_relay_jimm"), IcqRelay.Own.JIMM);
+            }
+            relay.setAdapter(list);
+            SpinnerAdapterHelper.select(relay, selected);
+            showRelay();
+        }
+
+        private int selectedRelay() {
+            int pos = relay.getSelectedItemPosition();
+            return pos < 0 ? IcqRelay.Own.GENERAL : (int) relay.getAdapter().getItemId(pos);
+        }
+
+        private void showRelay() {
+            boolean calls = CallsEdition.available();
+            for (int id : new int[]{R.id.icq_profile_relay_label, R.id.icq_profile_relay, R.id.icq_profile_relay_check}) {
+                form.findViewById(id).setVisibility(calls ? View.VISIBLE : View.GONE);
+            }
+            boolean turn = calls && selectedRelay() == IcqRelay.Own.TURN;
+            for (int id : new int[]{R.id.icq_profile_relay_turn, R.id.icq_profile_relay_user, R.id.icq_profile_relay_pass, R.id.icq_profile_relay_show}) {
+                form.findViewById(id).setVisibility(turn ? View.VISIBLE : View.GONE);
+            }
+        }
+
+        private IcqRelay.Own readRelay() {
+            IcqRelay.Own o = new IcqRelay.Own();
+            o.mode = selectedRelay();
+            o.turn = relayTurn.getText().toString().trim();
+            o.user = relayUser.getText().toString().trim();
+            o.password = relayPass.getText().toString();
+            return o;
+        }
+
+        private boolean relayOk(IcqRelay.Own o) {
+            if (o.mode == IcqRelay.Own.TURN && o.turn.length() == 0) {
+                Toast.makeText(ProfilesActivity.this, resources.getString("s_icqcall_bad_turn"), Toast.LENGTH_SHORT).show();
+                return false;
+            }
+            return true;
+        }
+
+        private void checkRelay() {
+            final IcqRelay.Own o = readRelay();
+            if (!relayOk(o)) {
+                return;
+            }
+            final String uin = ((EditText) form.findViewById(R.id.icq_profile_add_uin)).getText().toString().trim();
+            final String pass = ((EditText) form.findViewById(R.id.icq_profile_add_pass)).getText().toString();
+            IcqCallsSettings.check(ProfilesActivity.this, new IcqCallsSettings.Test() {
+                @Override
+                public String run() throws IcqRelay.Failure {
+                    return IcqRelay.check(o, uin, pass);
+                }
+            });
+        }
+
+        /** Keeps the relay of the account, whose number was {@code oldUin} (null for a new one). */
+        void saveRelay(String oldUin, String uin) {
+            if (!CallsEdition.available()) {
+                return; // what the voice edition saved stays
+            }
+            if (oldUin != null && !oldUin.equals(uin)) {
+                IcqRelay.forgetOwn(oldUin);
+            }
+            IcqRelay.saveOwn(uin, readRelay());
+        }
+
+        // --------------------------------------------------------------
 
         private UAdapter spinnerAdapter() {
             UAdapter adp = new UAdapter();
@@ -330,6 +502,9 @@ public class ProfilesActivity extends Activity {
             if (n.textBytes() > OscarNetwork.MAX_TEXT) {
                 Toast.makeText(ProfilesActivity.this, utilities.match(resources.getString("s_profile_error_too_long"),
                         new String[]{String.valueOf(OscarNetwork.MAX_TEXT)}), Toast.LENGTH_LONG).show();
+                return null;
+            }
+            if (CallsEdition.available() && !relayOk(readRelay())) {
                 return null;
             }
             return n;
@@ -385,7 +560,11 @@ public class ProfilesActivity extends Activity {
                     public void onClick(View view) {
                         removeDialog(0);
                         Toast.makeText(ProfilesActivity.this, resources.getString("s_deleting_successful"), Toast.LENGTH_SHORT).show();
-                        service.profiles.getProfiles().remove(selectedIdx).disconnect();
+                        IMProfile gone = service.profiles.getProfiles().remove(selectedIdx);
+                        gone.disconnect();
+                        if (gone instanceof ICQProfile) {
+                            IcqRelay.forgetOwn(gone.ID);
+                        }
                         pa.remove(selectedIdx);
                         service.profiles.writeProfilesToFile();
                         service.handleProfileChanged();
@@ -418,7 +597,8 @@ public class ProfilesActivity extends Activity {
                 password_edit.setText(this.pa.getItem(this.selectedIdx).pass);
                 enabled.setChecked(this.pa.getItem(this.selectedIdx).enabled);
                 autoconnect.setChecked(this.pa.getItem(this.selectedIdx).autoconnect);
-                final NetworkForm netForm = new NetworkForm(lay, ((ICQProfile) service.profiles.getProfiles().get(this.selectedIdx)).network);
+                final NetworkForm netForm = new NetworkForm(lay, ((ICQProfile) service.profiles.getProfiles().get(this.selectedIdx)).network, this.pa.getItem(this.selectedIdx).id);
+                final String oldUin = this.pa.getItem(this.selectedIdx).id;
                 //noinspection UnnecessaryLocalVariable
                 Dialog ad2 = DialogBuilder.createYesNo(this, lay, Gravity.TOP, resources.getString("s_profile_changing"), resources.getString("s_change"), resources.getString("s_cancel"), new View.OnClickListener() {
                     @Override
@@ -435,6 +615,7 @@ public class ProfilesActivity extends Activity {
                                 return;
                             }
                             if (pass.length() >= 3) {
+                                netForm.saveRelay(oldUin, uin);
                                 pdata.oscar = net;
                                 pdata.pass = pass;
                                 pdata.autoconnect = autoconnect.isChecked();
@@ -560,7 +741,7 @@ public class ProfilesActivity extends Activity {
                 enabled1.setText(Locale.getString("s_profile_enabled"));
                 final CheckBox autoconnect1 = lay2.findViewById(R.id.icq_profile_add_autoconnect);
                 autoconnect1.setText(resources.getString("s_dialog_autologin"));
-                final NetworkForm netForm1 = new NetworkForm(lay2, null);
+                final NetworkForm netForm1 = new NetworkForm(lay2, null, null);
                 //noinspection UnnecessaryLocalVariable
                 Dialog ad4 = DialogBuilder.createYesNo(this, lay2, Gravity.TOP, resources.getString("s_profile_adding"), resources.getString("s_do_add"), resources.getString("s_cancel"), new View.OnClickListener() {
                     @Override
@@ -577,6 +758,7 @@ public class ProfilesActivity extends Activity {
                                     return;
                                 }
                                 if (pass.length() >= 3) {
+                                    netForm1.saveRelay(null, uin);
                                     pdata.oscar = net;
                                     pdata.pass = pass;
                                     pdata.autoconnect = autoconnect1.isChecked();

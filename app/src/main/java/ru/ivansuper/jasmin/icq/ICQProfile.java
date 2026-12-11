@@ -109,7 +109,6 @@ public class ICQProfile extends IMProfile {
     public int buddy_group = 0;
     public int buddy_id = 0;
     public String away_text = "";
-    public String away_text_backup = "";
     private PendingIntentHandler PING_TASK;
     private String bos_server;
     private byte[] cookies;
@@ -151,7 +150,10 @@ public class ICQProfile extends IMProfile {
     private boolean jumpingToBOS = false;
     private boolean useMD5Login = false;
     private boolean useMD5NewLogin = false;
-    private boolean ping_answer_received = true;
+    private volatile boolean ping_answer_received = true;
+    /** The last ping got no answer in time. */
+    private boolean ping_missed;
+    private static final long PING_RETRY_MS = 20000L;
     private ByteBuffer BUFFER = new ByteBuffer(0);
 
     /** The network is needed here: with {@code autoconnect} the constructor connects already. */
@@ -790,7 +792,7 @@ public class ICQProfile extends IMProfile {
             if (this.qip_status != null) {
                 this.status = 0;
             }
-            this.BUFFER = ICQProtocol.createSetDCInfo(this.sequence, this.status, 256, 11);
+            this.BUFFER = ICQProtocol.createSetDCInfo(this.sequence, this.screen_ctrlr.status_changed ? 1 : this.status, 256, 11);
             send();
             //noinspection ShiftOutOfRange
             int id = (((int) System.currentTimeMillis()) << 32) & 16777215;
@@ -1377,6 +1379,12 @@ public class ICQProfile extends IMProfile {
                     }
                 }
             }
+            TLV userClass = list.getTLV(1);
+            boolean wireless = userClass != null && userClass.length >= 2 && (userClass.data[userClass.length - 1] & 0x80) != 0;
+            if (tlv4 != null || wireless) {
+                contact.detectMobile(wireless);
+            }
+            contact.goneAt = 0;
             this.voice.online(contact);
             TLV tlv6 = list.getTLV(29);
             if (tlv6 != null) {
@@ -1440,7 +1448,9 @@ public class ICQProfile extends IMProfile {
                 if (PreferenceTable.auto_close_chat && contact.isChating && !contact.hasUnreadMessages) {
                     closeChat(contact);
                 }
+                contact.gone();
                 contact.status = -1;
+                redrawGone(contact);
                 contact.xstatus = null;
                 contact.away_status = null;
                 contact.xtraz_text = null;
@@ -1455,6 +1465,27 @@ public class ICQProfile extends IMProfile {
             if (ICQChatActivity.VISIBLE && ICQChatActivity.contact == contact) {
                 this.svc.handleChatUpdateInfo();
             }
+        }
+    }
+
+    /** Redraws a mobile contact that went offline when its Away turns into Not available, and that into Offline. */
+    private void redrawGone(final ICQContact contact) {
+        final long at = contact.goneAt;
+        if (at == 0) {
+            return;
+        }
+        for (long delay : new long[]{ICQContact.GONE_AWAY_MS, ICQContact.GONE_NA_MS}) {
+            this.svc.runOnUi(new Runnable() {
+                @Override
+                public void run() {
+                    if (contact.goneAt == at) {
+                        remakeContactList();
+                        if (ICQChatActivity.VISIBLE && ICQChatActivity.contact == contact) {
+                            svc.handleChatUpdateInfo();
+                        }
+                    }
+                }
+            }, delay + 1000);
         }
     }
 
@@ -3224,16 +3255,25 @@ public class ICQProfile extends IMProfile {
     }
 
     private void startPingTask() {
+        this.svc.removeTimedTask(this.PING_TASK);
+        this.ping_missed = false;
         this.PING_TASK = new PendingIntentHandler() { // from class: ru.ivansuper.jasmin.icq.ICQProfile.4
             @Override // ru.ivansuper.jasmin.Service.PendingIntentHandler
             public void run() {
-                if (ICQProfile.this.ping_answer_received) {
+                ICQProfile.this.svc.removeTimedTask(ICQProfile.this.PING_TASK);
+                if (!ICQProfile.this.connected) {
+                    return;
+                }
+                boolean answered = ICQProfile.this.ping_answer_received;
+                if (answered || !ICQProfile.this.ping_missed) {
+                    // one missing answer may be on its way yet (the phone slept): ask once more before giving up
+                    ICQProfile.this.ping_missed = !answered;
                     ICQProfile.this.ping_answer_received = false;
-                    ICQProfile.this.svc.removeTimedTask(ICQProfile.this.PING_TASK);
-                    ICQProfile.this.svc.attachTimedTask(ICQProfile.this.PING_TASK, PreferenceTable.ping_freq * 1000L);
+                    ICQProfile.this.svc.attachTimedTask(ICQProfile.this.PING_TASK, answered ? PreferenceTable.ping_freq * 1000L : PING_RETRY_MS);
                     ICQProfile.this.sendPingPacket();
                     return;
                 }
+                Log.w("ICQProfile", ICQProfile.this.ID + ": no answer to the pings");
                 ICQProfile.this.disconnect();
                 ICQProfile.this.handleProfileConnectionLost();
             }
@@ -3500,12 +3540,12 @@ public class ICQProfile extends IMProfile {
 
     @Override
     public final void handleScreenTurnedOn() {
-        if (this.screen_ctrlr.status_changed) {
-            Log.e("Auto-Away", "Main status recovered");
-            this.away_text = this.away_text_backup;
+        boolean away = this.screen_ctrlr.status_changed;
+        this.screen_ctrlr.stop();
+        if (away && this.connected) {
+            Log.i("Auto-Away", this.ID + ": main status recovered");
             setStatus(this.status);
         }
-        this.screen_ctrlr.stop();
     }
 
     public final void sendPingPacket() {
@@ -3695,9 +3735,13 @@ public class ICQProfile extends IMProfile {
             this.away_task = new PendingIntentHandler() {
                 @Override
                 public void run() {
-                    ICQProfile.this.setTempStatus(1);
-                    screen_controller.this.status_changed = true;
                     screen_controller.this.is_active = false;
+                    int s = ICQProfile.this.status;
+                    if (ICQProfile.this.connected && ICQProfile.this.qip_status == null && (s == 0 || s == 32)) { // Online, Free for chat
+                        Log.i("Auto-Away", ICQProfile.this.ID + ": away");
+                        screen_controller.this.status_changed = true;
+                        ICQProfile.this.setTempStatus(1);
+                    }
                 }
             };
         }
@@ -3709,6 +3753,7 @@ public class ICQProfile extends IMProfile {
 
         public void start() {
             if (!this.is_active) {
+                ICQProfile.this.svc.removeTimedTask(this.away_task);
                 this.is_active = true;
                 this.status_changed = false;
                 ICQProfile.this.svc.attachTimedTask(this.away_task, PreferenceTable.auto_change_status_timeout * 1000L);

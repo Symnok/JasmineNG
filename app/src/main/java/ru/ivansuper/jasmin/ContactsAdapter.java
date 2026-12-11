@@ -137,13 +137,13 @@ public class ContactsAdapter extends MultiColumnAdapter {
                                 case 1:
                                     ICQContact contact = (ICQContact) item;
                                     grp.total++;
-                                    if (contact.status > -1) {
+                                    if (contact.shownStatus() > -1) {
                                         grp.online++;
                                     }
                                     if (contact.isChating) {
                                         if (this.separated_chats) {
                                             if (vis && !skip) {
-                                                if (contact.status > -1) {
+                                                if (contact.shownStatus() > -1) {
                                                     this.displayList.insertElementAt(contact, online_idx);
                                                     online_idx++;
                                                     break;
@@ -163,7 +163,7 @@ public class ContactsAdapter extends MultiColumnAdapter {
                                             break;
                                         }
                                     } else if (!skip && vis) {
-                                        if (contact.status > -1) {
+                                        if (contact.shownStatus() > -1) {
                                             this.displayList.insertElementAt(contact, online_idx);
                                             online_idx++;
                                             break;
@@ -408,14 +408,14 @@ public class ContactsAdapter extends MultiColumnAdapter {
                         int online_idx = this.displayList.size();
                         for (int ii = 0; ii < contacts.size(); ii++) {
                             ICQContact contact = contacts.get(ii);
-                            if (contact.status > -1) {
+                            if (contact.shownStatus() > -1) {
                                 grp.online++;
                             }
                             grp.total++;
                             if (contact.isChating) {
                                 if (this.separated_chats) {
                                     if (vis) {
-                                        if (contact.status > -1) {
+                                        if (contact.shownStatus() > -1) {
                                             this.displayList.insertElementAt(contact, online_idx);
                                             online_idx++;
                                         } else if (!(PreferenceTable.hideOffline && !ru.ivansuper.jasmin.chats.AuthRequests.waits(contact))) {
@@ -428,7 +428,7 @@ public class ContactsAdapter extends MultiColumnAdapter {
                                     online_idx++;
                                 }
                             } else if (vis) {
-                                if (contact.status > -1) {
+                                if (contact.shownStatus() > -1) {
                                     this.displayList.insertElementAt(contact, online_idx);
                                     online_idx++;
                                 } else if (!(PreferenceTable.hideOffline && !ru.ivansuper.jasmin.chats.AuthRequests.waits(contact))) {
@@ -608,7 +608,7 @@ public class ContactsAdapter extends MultiColumnAdapter {
                     ICQContact icontact = (ICQContact) item;
                     if (icontact.isChating) {
                         if (this.separated_chats) {
-                            if (icontact.status > -1) {
+                            if (icontact.shownStatus() > -1) {
                                 this.displayList.insertElementAt(icontact, online_idx);
                                 online_idx++;
                                 break;
@@ -624,7 +624,7 @@ public class ContactsAdapter extends MultiColumnAdapter {
                             online_idx++;
                             break;
                         }
-                    } else if (icontact.status > -1) {
+                    } else if (icontact.shownStatus() > -1) {
                         this.displayList.insertElementAt(icontact, online_idx);
                         online_idx++;
                         break;

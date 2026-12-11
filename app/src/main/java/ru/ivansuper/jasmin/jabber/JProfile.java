@@ -113,7 +113,10 @@ public class JProfile extends IMProfile {
     private final screen_controller screen_ctrlr = new screen_controller(this, null);
     public boolean CONSOLE_ENABLED = false;
     public final Vector<Stanzas> CONSOLE = new Vector<>();
-    private boolean ping_answer_received = true;
+    private volatile boolean ping_answer_received = true;
+    /** The last ping got no answer in time. */
+    private boolean ping_missed;
+    private static final long PING_RETRY_MS = 20000L;
     private final ArrayList<PacketHandler> handlers = new ArrayList<>();
     private int AUTH_METHOD = 1;
     private final JProtocol.SCRAM SCRAM = new JProtocol.SCRAM();
@@ -605,7 +608,11 @@ public class JProfile extends IMProfile {
                             }
                             JProfile.this.parseRoster(stanzas2);
                             JProfile.this.svc.handleChatNeedRefreshContact();
-                            JProfile.this.sendPresence();
+                            if (JProfile.this.screen_ctrlr.status_changed) {
+                                JProfile.this.sendPresence(2); // reconnected with the screen off
+                            } else {
+                                JProfile.this.sendPresence();
+                            }
                         }
                     };
                     Node iq = new Node("iq");
@@ -1804,18 +1811,25 @@ public class JProfile extends IMProfile {
     }
 
     private void startPingTask() {
+        this.svc.removeTimedTask(this.PING_TASK);
+        this.ping_missed = false;
         this.PING_TASK = new PendingIntentHandler() {
             @Override
             public void run() {
                 JProfile.this.svc.removeTimedTask(JProfile.this.PING_TASK);
-                if (JProfile.this.ping_answer_received) {
-                    if (JProfile.this.connected) {
-                        JProfile.this.svc.attachTimedTask(JProfile.this.PING_TASK, PreferenceTable.ping_freq * 1000L);
-                        JProfile.this.sendPingPacket();
-                    }
-                    JProfile.this.ping_answer_received = false;
+                if (!JProfile.this.connected) {
                     return;
                 }
+                boolean answered = JProfile.this.ping_answer_received;
+                if (answered || !JProfile.this.ping_missed) {
+                    // one missing answer may be on its way yet (the phone slept): ask once more before giving up
+                    JProfile.this.ping_missed = !answered;
+                    JProfile.this.ping_answer_received = false;
+                    JProfile.this.svc.attachTimedTask(JProfile.this.PING_TASK, answered ? PreferenceTable.ping_freq * 1000L : PING_RETRY_MS);
+                    JProfile.this.sendPingPacket();
+                    return;
+                }
+                Log.w("JProfile", JProfile.this.getFullJID() + ": no answer to the pings");
                 JProfile.this.handleConnectionLosted();
             }
         };
@@ -3000,10 +3014,12 @@ public class JProfile extends IMProfile {
 
     @Override // ru.ivansuper.jasmin.protocols.IMProfile
     public final void handleScreenTurnedOn() {
-        if (this.screen_ctrlr.status_changed) {
+        boolean away = this.screen_ctrlr.status_changed;
+        this.screen_ctrlr.stop();
+        if (away && this.connected) {
+            Log.i("Auto-Away", getFullJID() + ": main status recovered");
             sendPresence();
         }
-        this.screen_ctrlr.stop();
     }
 
     public final JContact getContact(String JID) {
@@ -3339,9 +3355,13 @@ public class JProfile extends IMProfile {
             this.away_task = new PendingIntentHandler() { // from class: ru.ivansuper.jasmin.jabber.JProfile.screen_controller.1
                 @Override // ru.ivansuper.jasmin.Service.PendingIntentHandler
                 public void run() {
-                    JProfile.this.sendPresence(2);
-                    screen_controller.this.status_changed = true;
                     screen_controller.this.is_active = false;
+                    int s = JProfile.this.status;
+                    if (JProfile.this.connected && (s == JContact.STATUS_ONLINE || s == JContact.STATUS_CHAT)) {
+                        Log.i("Auto-Away", JProfile.this.getFullJID() + ": away");
+                        screen_controller.this.status_changed = true;
+                        JProfile.this.sendPresence(2);
+                    }
                 }
             };
         }
@@ -3352,6 +3372,7 @@ public class JProfile extends IMProfile {
 
         public void start() {
             if (!this.is_active) {
+                JProfile.this.svc.removeTimedTask(this.away_task);
                 this.is_active = true;
                 this.status_changed = false;
                 JProfile.this.svc.attachTimedTask(this.away_task, PreferenceTable.auto_change_status_timeout * 1000L);

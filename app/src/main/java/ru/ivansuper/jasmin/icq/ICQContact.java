@@ -124,6 +124,59 @@ public class ICQContact extends ContactlistItem {
     public boolean as_accepted = true;
     private int unread_count;
 
+    // Based on QipIM by Symnok - https://github.com/Symnok/QipIM-Android (GPL-3.0-only)
+    /** How long a mobile contact that dropped out is shown Away, and from then until when Not available. */
+    public static final long GONE_AWAY_MS = 30 * 60 * 1000L, GONE_NA_MS = 24 * 60 * 60 * 1000L;
+    /** Its client is a mobile one, whose going offline mostly means a lost connection. */
+    private boolean mobile;
+    /** When such a contact went offline; 0 = it did not. */
+    public volatile long goneAt;
+
+    /**
+     * The status the lists show: a mobile contact that went offline while we were connected is Away for 30 minutes,
+     * then Not available until 24 hours have passed, then Offline. Only the display changes, not {@link #status}.
+     */
+    public final int shownStatus() {
+        long at = this.goneAt;
+        if (this.status != -1 || at == 0) {
+            return this.status;
+        }
+        long age = System.currentTimeMillis() - at;
+        return age < GONE_AWAY_MS ? 1 : age < GONE_NA_MS ? 4 : -1;
+    }
+
+    /** It went offline. */
+    final void gone() {
+        this.goneAt = this.mobile ? System.currentTimeMillis() : 0;
+    }
+
+    /**
+     * Finds out whether its client is a mobile one, from its capabilities. QipIM is not taken as one: it sets Away
+     * itself. {@code wireless}: the server says so.
+     */
+    final void detectMobile(boolean wireless) {
+        boolean found = wireless;
+        for (String cap : this.capabilities.list) {
+            String hex = cap.toUpperCase();
+            if (hex.startsWith("516970494D00") || hex.startsWith("5169705265626F726E") || hex.equals("716970696D2D7265616374696F6E0000")) {
+                found = false; // "QipIM", "QipReborn", "qipim-reaction"
+                break;
+            }
+            // QIP Mobile, QIP PDA
+            found |= hex.startsWith("563FC8090B6F415149502020") || hex.equals("51ADD1907204473DA1A149F4A397A41F");
+            StringBuilder text = new StringBuilder();
+            for (byte b : utilities.hexStringToBytesArray(hex)) {
+                text.append(b >= 0x20 && b < 0x7f ? (char) b : ' ');
+            }
+            String s = text.toString().toLowerCase(java.util.Locale.US);
+            found |= s.startsWith("jimm") || s.startsWith("mchat") || s.startsWith("gsicq");
+            for (String name : new String[]{"jasmine", "bayan", "pigeon", "nimbuzz", "agile", "neoicq", "android", "symbian", "iphone", "j2me"}) {
+                found |= s.contains(name);
+            }
+        }
+        this.mobile = found;
+    }
+
     public ICQContact() {
         this.itemType = 1;
     }

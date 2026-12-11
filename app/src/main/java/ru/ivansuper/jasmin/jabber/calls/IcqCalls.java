@@ -210,7 +210,7 @@ public final class IcqCalls implements CallEngine {
                 }
                 calls.put(id, in);
                 signal(in, "ringing", null);
-                IcqRelay.prepare(); // while the phone rings, so that answering is quick
+                IcqRelay.prepare(link.account()); // while the phone rings, so that answering is quick
                 Calls.uiChanged(in);
                 later(in, RING_SECONDS, () -> {
                     if (in.state == Calls.IN_RINGING) {
@@ -353,7 +353,7 @@ public final class IcqCalls implements CallEngine {
             return;
         }
         Thread t = new Thread(() -> {
-            List<String[]> ice = IcqRelay.servers();
+            List<String[]> ice = IcqRelay.servers(link.account());
             post(() -> {
                 if (!c.ended()) {
                     c.noRelay = !Calls.hasTurn(ice);

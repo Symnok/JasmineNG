@@ -537,9 +537,9 @@ public class ICQChatActivity extends Chat {
         if (contact.added) {
             if (contact.authorized) {
                 if (utilities.isUIN(contact.ID)) {
-                    mainStatus.setImageDrawable(resources.getStatusIcon(contact.status));
+                    mainStatus.setImageDrawable(resources.getStatusIcon(contact.shownStatus()));
                 } else {
-                    mainStatus.setImageDrawable(resources.getMrimStatusIcon(contact.status));
+                    mainStatus.setImageDrawable(resources.getMrimStatusIcon(contact.shownStatus()));
                 }
             } else {
                 mainStatus.setImageDrawable(resources.unauthorized);

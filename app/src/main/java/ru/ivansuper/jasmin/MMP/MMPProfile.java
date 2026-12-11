@@ -743,7 +743,7 @@ public class MMPProfile extends IMProfile {
             public void run() {
                 MMPProfile.this.svc.removeTimedTask(MMPProfile.this.PING_TASK);
                 if (MMPProfile.this.connected) {
-                    MMPProfile.this.svc.attachTimedTask(MMPProfile.this.PING_TASK, ((int) (MMPProfile.this.ping_period * 0.8d)) * 1000);
+                    MMPProfile.this.svc.attachTimedTask(MMPProfile.this.PING_TASK, Math.max(10, (int) (MMPProfile.this.ping_period * 0.8d)) * 1000L);
                     MMPProfile.this.sendPingPacket();
                 }
             }

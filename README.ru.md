@@ -10,7 +10,7 @@ JasmineNG — клиент для Android, совместимый с Jabber/XMPP
 
 Сообщения ICQ можно защитить сквозным шифрованием: см. [ENCRYPTION.md](ENCRYPTION.md) (на английском).
 
-## Отличия от JasmineIM
+## Отличия от JasmineIM (port from QipIM-Android, https://github.com/Symnok/QipIM-Android)
 
 - Исправлены ошибки
 - Поддержка OMEMO в Jabber

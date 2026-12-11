@@ -21,7 +21,7 @@ public final class CallPeers {
     }
 
     /** The ICQ profile with this call account, or null. */
-    private static ICQProfile icqProfile(String account) {
+    static ICQProfile icqProfile(String account) {
         jasminSvc svc = resources.service;
         if (account == null || !account.startsWith(ICQ) || svc == null || svc.profiles == null) {
             return null;

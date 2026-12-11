@@ -10,7 +10,7 @@ your own server.
 
 ICQ messages can be encrypted end-to-end: see [ENCRYPTION.md](ENCRYPTION.md).
 
-## Changes compared to JasmineIM
+## Changes compared to JasmineIM, (port from QipIM-Android, https://github.com/Symnok/QipIM-Android)
 
 - Bug fixes
 - OMEMO support for Jabber

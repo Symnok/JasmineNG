@@ -624,7 +624,7 @@ public class RosterItemView extends View {
                     this.name_.setColor(ColorScheme.getColor(27));
                 } else if (!contact.added || !contact.authorized) {
                     this.name_.setColor(ColorScheme.getColor(29));
-                } else if (contact.status == IMProfile.STATUS_OFFLINE) {
+                } else if (contact.shownStatus() == IMProfile.STATUS_OFFLINE) {
                     this.name_.setColor(ColorScheme.getColor(30));
                 } else {
                     this.name_.setColor(ColorScheme.getColor(28));
@@ -672,9 +672,9 @@ public class RosterItemView extends View {
                     if (contact.added) {
                         if (contact.authorized) {
                             if (utilities.isUIN(contact.ID)) {
-                                this.status = resources.getStatusIcon(contact.status);
+                                this.status = resources.getStatusIcon(contact.shownStatus());
                             } else {
-                                this.status = resources.getMrimStatusIcon(contact.status);
+                                this.status = resources.getMrimStatusIcon(contact.shownStatus());
                             }
                         } else {
                             this.status = resources.unauthorized;

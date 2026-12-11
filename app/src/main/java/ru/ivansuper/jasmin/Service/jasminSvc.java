@@ -204,8 +204,9 @@ public class jasminSvc extends Service implements SharedPreferences.OnSharedPref
             act.setAction(ACTION_PING);
             act.setPackage(getPackageName()); // to this app only
             act.putExtra("ID", handler.id);
-            PendingIntent intent = PendingIntent.getBroadcast(this, REQUEST_CODE_PING, act, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            PendingIntent intent = PendingIntent.getBroadcast(this, handler.requestCode, act, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             AndroidCompat.setWakeupAlarm(alarmManager, System.currentTimeMillis() + interval, intent);
+            handler.intent = intent; // so that removing it cancels the alarm
             this.pendingIntentHandlers.add(handler);
             Log.e("TimedTask", "Added: " + handler.id + "     interval: " + interval);
         }
@@ -234,7 +235,8 @@ public class jasminSvc extends Service implements SharedPreferences.OnSharedPref
         for (int i = 0; i < this.pendingIntentHandlers.size(); i++) {
             PendingIntentHandler pih = this.pendingIntentHandlers.get(i);
             if (pih.id == id) {
-                pih.run();
+                pih.run(); // may put itself back at the end of the list: once is enough
+                return;
             }
         }
     }
@@ -614,7 +616,7 @@ public class jasminSvc extends Service implements SharedPreferences.OnSharedPref
             int sz = list.size();
             for (int i = 0; i < sz; i++) {
                 IMProfile profile = list.get(i);
-                if (profile.connected) {
+                if (profile.connected || !(profile instanceof MMPProfile)) { // a disconnected one is no longer auto-away either
                     profile.handleScreenTurnedOn();
                 }
             }

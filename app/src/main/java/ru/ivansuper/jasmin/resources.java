@@ -752,9 +752,9 @@ public class resources {
         if (contact.added) {
             if (contact.authorized) {
                 if (utilities.isUIN(contact.ID)) {
-                    icon = getStatusIcon(contact.status);
+                    icon = getStatusIcon(contact.shownStatus());
                 } else {
-                    icon = getMrimStatusIcon(contact.status);
+                    icon = getMrimStatusIcon(contact.shownStatus());
                 }
             } else {
                 icon = unauthorized;

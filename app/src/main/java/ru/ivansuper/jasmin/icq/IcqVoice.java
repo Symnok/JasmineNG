@@ -172,6 +172,8 @@ public final class IcqVoice {
 
     /** A part of a call signal (reading thread). */
     void received(String from, byte[] p) {
+        Log.i(TAG, "ICQ call signal part from " + from + ": " + p.length + " bytes"
+                + (p.length < 7 ? "" : ", " + (char) p[0] + " part " + (p[5] & 0xff) + " of " + (p[6] & 0xff)));
         if (calls == null || !IcqRelay.enabled() || p.length < 7 || p[0] != 'C' || !known(from)) {
             return;
         }

@@ -101,14 +101,14 @@ public class Contactlist {
                                 break;
                             } else {
                                 gpi.total++;
-                                if (contact.status > -1) {
+                                if (contact.shownStatus() > -1) {
                                     gpi.online++;
                                 }
                                 if (!PreferenceTable.hideEmptyGroups) {
                                     break;
                                 } else if (PreferenceTable.hideOffline) {
                                     //noinspection IfStatementWithIdenticalBranches
-                                    if (contact.status <= -1 && !ru.ivansuper.jasmin.chats.AuthRequests.waits(contact)) {
+                                    if (contact.shownStatus() <= -1 && !ru.ivansuper.jasmin.chats.AuthRequests.waits(contact)) {
                                         break;
                                     } else {
                                         gpi.empty_for_display = false;
@@ -515,6 +515,7 @@ public class Contactlist {
                     contact.xstatus = null;
                     contact.away_status = "";
                     contact.status = -1;
+                    contact.goneAt = 0; // we know nothing of it now
                     contact.typing = false;
                     contact.presence_initialized = false;
                 }

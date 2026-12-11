@@ -327,6 +327,44 @@ public final class OscarUpload {
         }
     }
 
+    /** The site did not take the UIN and the password. */
+    public static final class LoginException extends IOException {
+        LoginException(String why) {
+            super(why);
+        }
+    }
+
+    /** The site has no such service for us. */
+    public static final class RefusedException extends IOException {
+        public final int code;
+
+        RefusedException(String site, int code) {
+            super(site + ": error " + code);
+            this.code = code;
+        }
+    }
+
+    /**
+     * The relay (TURN server) jimm.online gives its own app for voice calls, as its JSON answer.
+     * @param fresh sign in anew, whatever is remembered of earlier times
+     */
+    public static String callRelay(String site, String uin, String password, boolean fresh) throws IOException {
+        if (fresh) {
+            synchronized (OscarUpload.class) {
+                refusedAt.remove(uin + "@" + site);
+            }
+        }
+        String t = fresh ? renew(site, uin, password) : token(site, uin, password);
+        Reply r = get(site, "/api/app/calls/turn", t);
+        if (r.code == 401 && !fresh) {
+            r = get(site, "/api/app/calls/turn", renew(site, uin, password));
+        }
+        if (r.code / 100 != 2) {
+            throw new RefusedException(site, r.code);
+        }
+        return r.body;
+    }
+
     // ------------------------------------------------------------------ sign-in
 
     private static synchronized String token(String site, String uin, String password) throws IOException {
@@ -371,8 +409,8 @@ public final class OscarUpload {
             return t;
         }
         IOException why = r.code == 403 ? new NoAccountException()
-                : new IOException(r.code == 422 ? site + ": wrong UIN or password"
-                : r.code == 429 ? site + ": too many sign-ins, try again in a minute" : site + " sign-in: error " + r.code);
+                : r.code == 422 ? new LoginException(site + ": wrong UIN or password")
+                : new IOException(r.code == 429 ? site + ": too many sign-ins, try again in a minute" : site + " sign-in: error " + r.code);
         refusedAt.put(key, System.currentTimeMillis());
         refusedWhy.put(key, why);
         throw why;

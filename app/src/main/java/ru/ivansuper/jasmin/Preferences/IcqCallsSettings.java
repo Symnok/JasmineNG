@@ -60,7 +60,12 @@ public final class IcqCallsSettings {
         prefs.findPreference("ms_icq_calls_check").setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
             @Override
             public boolean onPreferenceClick(Preference p) {
-                check(act);
+                check(act, new Test() {
+                    @Override
+                    public String run() throws IcqRelay.Failure {
+                        return IcqRelay.check();
+                    }
+                });
                 return true;
             }
         });
@@ -196,7 +201,12 @@ public final class IcqCallsSettings {
         });
     }
 
-    private static void check(final Activity act) {
+    /** Finds out whether a relay works; the result is its address. */
+    public interface Test {
+        String run() throws IcqRelay.Failure;
+    }
+
+    public static void check(final Activity act, final Test test) {
         final Dialog progress = DialogBuilder.createProgress(act, s("s_please_wait"), false);
         progress.show();
         new Thread(new Runnable() {
@@ -204,9 +214,9 @@ public final class IcqCallsSettings {
             public void run() {
                 String text;
                 try {
-                    text = utilities.match(s("s_icqcall_ok"), new String[]{IcqRelay.check()});
+                    text = utilities.match(s("s_icqcall_ok"), new String[]{test.run()});
                 } catch (IcqRelay.Failure e) {
-                    text = s(e.getMessage());
+                    text = utilities.match(s(e.getMessage()), new String[]{e.arg});
                 } catch (Throwable e) {
                     text = e.toString();
                 }
