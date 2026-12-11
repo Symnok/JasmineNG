@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Gravity;
 import android.widget.AdapterView;
 import android.widget.Button;
@@ -342,6 +343,26 @@ public class ProfilesActivity extends Activity {
         }
     }
 
+    /** Adds the "account name" field, below the login field, to an account dialog. */
+    private EditText addAccountName(View lay, String name) {
+        TextView l1 = lay.findViewById(R.id.l1);
+        ViewGroup form = (ViewGroup) l1.getParent();
+        TextView label = new TextView(this);
+        label.setText(resources.getString("s_account_name"));
+        label.setTextColor(-1);
+        label.setTextSize(20.0f);
+        EditText edit = new EditText(this);
+        edit.setSingleLine(true);
+        edit.setHint(resources.getString("s_account_name_hint"));
+        edit.setText(name);
+        edit.setTag("account_name");
+        resources.attachEditText(edit);
+        int at = form.indexOfChild(l1) + 2;
+        form.addView(label, at);
+        form.addView(edit, at + 1);
+        return edit;
+    }
+
     /** Selects the spinner row whose id is the given value. */
     private static final class SpinnerAdapterHelper {
         static void select(Spinner spinner, int id) {
@@ -388,6 +409,7 @@ public class ProfilesActivity extends Activity {
                 final EditText password_edit = lay.findViewById(R.id.icq_profile_add_pass);
                 resources.attachEditText(password_edit);
                 attachShowPassword(lay, password_edit);
+                final EditText name_edit = addAccountName(lay, this.pa.getItem(this.selectedIdx).accountName);
                 final CheckBox enabled = lay.findViewById(R.id.icq_profile_add_enabled);
                 enabled.setText(Locale.getString("s_profile_enabled"));
                 final CheckBox autoconnect = lay.findViewById(R.id.icq_profile_add_autoconnect);
@@ -417,6 +439,8 @@ public class ProfilesActivity extends Activity {
                                 pdata.pass = pass;
                                 pdata.autoconnect = autoconnect.isChecked();
                                 pdata.enabled = enabled.isChecked();
+                                pdata.accountName = name_edit.getText().toString().trim();
+                                service.profiles.getProfiles().get(selectedIdx).accountName = pdata.accountName;
                                 pa.notifyDataSetChanged();
                                 ((ICQProfile) service.profiles.getProfiles().get(selectedIdx)).reinitParams(pdata);
                                 service.profiles.writeProfilesToFile();
@@ -531,6 +555,7 @@ public class ProfilesActivity extends Activity {
                 final EditText password_edit1 = lay2.findViewById(R.id.icq_profile_add_pass);
                 resources.attachEditText(password_edit1);
                 attachShowPassword(lay2, password_edit1);
+                final EditText name_edit1 = addAccountName(lay2, "");
                 final CheckBox enabled1 = lay2.findViewById(R.id.icq_profile_add_enabled);
                 enabled1.setText(Locale.getString("s_profile_enabled"));
                 final CheckBox autoconnect1 = lay2.findViewById(R.id.icq_profile_add_autoconnect);
@@ -556,8 +581,10 @@ public class ProfilesActivity extends Activity {
                                     pdata.pass = pass;
                                     pdata.autoconnect = autoconnect1.isChecked();
                                     pdata.enabled = enabled1.isChecked();
+                                    pdata.accountName = name_edit1.getText().toString().trim();
                                     pa.add(pdata);
                                     ICQProfile profile = new ICQProfile(pdata.id, pdata.pass, service, pdata.autoconnect, pdata.enabled, net.copy());
+                                    profile.accountName = pdata.accountName;
                                     service.profiles.addProfile(profile);
                                     service.profiles.writeProfilesToFile();
                                     service.handleProfileChanged();
@@ -645,6 +672,7 @@ public class ProfilesActivity extends Activity {
                 final EditText password = lay3.findViewById(R.id.xmpp_profile_add_pass);
                 resources.attachEditText(password);
                 attachShowPassword(lay3, password);
+                final EditText name_edit2 = addAccountName(lay3, "");
                 final EditText server = lay3.findViewById(R.id.xmpp_profile_add_server);
                 resources.attachEditText(server);
                 server.setHint(resources.getString("s_jabber_server_auto_hint"));
@@ -725,8 +753,10 @@ public class ProfilesActivity extends Activity {
                                 pdata.compression = zlib.isChecked();
                                 pdata.tls = tls.isChecked();
                                 pdata.proto_type = 0;
+                                pdata.accountName = name_edit2.getText().toString().trim();
                                 pa.add(pdata);
                                 JProfile profile = new JProfile(service, parts[0], parts[1], pdata.server, pdata.port, pdata.pass, null, pdata.compression, pdata.tls, pdata.sasl, pdata.autoconnect, pdata.enabled, pdata.proto_type);
+                                profile.accountName = pdata.accountName;
                                 service.profiles.addProfile(profile);
                                 service.profiles.writeProfilesToFile();
                                 service.handleProfileChanged();
@@ -760,6 +790,7 @@ public class ProfilesActivity extends Activity {
                 final EditText password3 = lay4.findViewById(R.id.xmpp_profile_add_pass);
                 resources.attachEditText(password3);
                 attachShowPassword(lay4, password3);
+                final EditText name_edit3 = addAccountName(lay4, this.pa.getItem(this.selectedIdx).accountName);
                 final EditText server3 = lay4.findViewById(R.id.xmpp_profile_add_server);
                 resources.attachEditText(server3);
                 server3.setHint(resources.getString("s_jabber_server_auto_hint"));
@@ -844,6 +875,8 @@ public class ProfilesActivity extends Activity {
                             pdata.autoconnect = autoconnect3.isChecked();
                             pdata.compression = zlib3.isChecked();
                             pdata.tls = tls3.isChecked();
+                            pdata.accountName = name_edit3.getText().toString().trim();
+                            service.profiles.getProfiles().get(selectedIdx).accountName = pdata.accountName;
                             pa.notifyDataSetChanged();
                             ((JProfile) service.profiles.getProfiles().get(selectedIdx)).reinitParams(pdata);
                             service.profiles.writeProfilesToFile();
@@ -1501,6 +1534,7 @@ public class ProfilesActivity extends Activity {
                     ICQProfile icqprofile = (ICQProfile) improfile;
                     pdata.profile_type = 0;
                     pdata.id = icqprofile.ID;
+                    pdata.accountName = icqprofile.accountName;
                     pdata.pass = icqprofile.password;
                     pdata.autoconnect = icqprofile.autoconnect;
                     pdata.oscar = icqprofile.network.copy();
@@ -1510,6 +1544,7 @@ public class ProfilesActivity extends Activity {
                     JProfile jprofile = (JProfile) improfile;
                     pdata.profile_type = 1;
                     pdata.id = jprofile.ID;
+                    pdata.accountName = jprofile.accountName;
                     pdata.host = jprofile.host;
                     if (jprofile.type == 1) {
                         pdata.host = "vk.com";

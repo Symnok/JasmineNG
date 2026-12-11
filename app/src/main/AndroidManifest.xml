@@ -6,8 +6,8 @@
 
     <application
         android:name="ru.ivansuper.jasmin.base.APP"
-        android:icon="@drawable/icon"
-        android:label="JasmineNeo"
+        android:icon="@drawable/app_icon"
+        android:label="JasmineNG"
         android:largeHeap="true"
         android:networkSecurityConfig="@xml/network_security_config"
         android:requestLegacyExternalStorage="true"
@@ -47,7 +47,7 @@
             android:noHistory="true">
             <intent-filter>
                 <category android:name="android.intent.category.DEFAULT" />
-                <action android:name="org.jasmineneo.PROFILES_MANAGER" />
+                <action android:name="org.jasmineng.PROFILES_MANAGER" />
             </intent-filter>
         </activity>
 
@@ -79,7 +79,7 @@
             android:theme="@android:style/Theme.NoTitleBar">
             <intent-filter>
                 <category android:name="android.intent.category.DEFAULT" />
-                <action android:name="org.jasmineneo.color_editor.COLOR_EDITOR" />
+                <action android:name="org.jasmineng.color_editor.COLOR_EDITOR" />
             </intent-filter>
         </activity>
 
@@ -93,7 +93,7 @@
             android:theme="@android:style/Theme.NoTitleBar">
             <intent-filter>
                 <category android:name="android.intent.category.DEFAULT" />
-                <action android:name="org.jasmineneo.SMILEYS_MANAGER" />
+                <action android:name="org.jasmineng.SMILEYS_MANAGER" />
             </intent-filter>
         </activity>
 
@@ -115,7 +115,7 @@
             android:theme="@android:style/Theme.NoTitleBar">
             <intent-filter>
                 <category android:name="android.intent.category.DEFAULT" />
-                <action android:name="org.jasmineneo.MEDIA_MANAGER" />
+                <action android:name="org.jasmineng.MEDIA_MANAGER" />
             </intent-filter>
         </activity>
 
@@ -178,7 +178,7 @@
             android:exported="false"
             android:launchMode="singleTask">
             <intent-filter>
-                <action android:name="org.jasmineneo.HISTORY_TOOLS" />
+                <action android:name="org.jasmineng.HISTORY_TOOLS" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
@@ -193,7 +193,7 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Keeps the connection to the instant messaging servers so messages arrive in real time" />
             <intent-filter>
-                <action android:name="org.jasmineneo.PING" />
+                <action android:name="org.jasmineng.PING" />
             </intent-filter>
         </service>
 

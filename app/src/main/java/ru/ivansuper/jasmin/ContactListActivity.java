@@ -987,8 +987,8 @@ public class ContactListActivity extends JFragmentActivity implements Handler.Ca
                 ((TextView) about.findViewById(R.id.about2)).setText(resources.getString("s_about_2_new"));
                 ((TextView) about.findViewById(R.id.about3)).setText(resources.getString("s_about_3_new"));
                 ((TextView) about.findViewById(R.id.about4)).setText(resources.getString("s_about_4_new"));
-                ((TextView) about.findViewById(R.id.about5)).setText(resources.getString("s_about_5_new"));
-                ((TextView) about.findViewById(R.id.about6)).setText(resources.getString("s_about_6_new"));
+                about.findViewById(R.id.about5).setVisibility(View.GONE);
+                about.findViewById(R.id.about6).setVisibility(View.GONE);
                 ((TextView) about.findViewById(R.id.about7)).setText(resources.getString("s_about_7_new"));
                 TextView version = about.findViewById(R.id.version);
                 version.setText(resources.VERSION);

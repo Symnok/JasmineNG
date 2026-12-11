@@ -87,11 +87,6 @@
                 android:text="Маркет: https://market.android.com/details?id=ru.ivansuper.jasmin"
                 android:textColorLink="#ffffffff"
                 android:textSize="12sp" />
-
-            <ImageView
-                android:layout_width="match_parent"
-                android:layout_height="80sp"
-                android:src="@drawable/trade_mark_new" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

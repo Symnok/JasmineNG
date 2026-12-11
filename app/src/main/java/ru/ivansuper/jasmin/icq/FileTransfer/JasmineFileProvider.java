@@ -18,10 +18,10 @@ import java.net.URLConnection;
  * <p>Not exported: an app can open a URI only through the one-off read grant {@link IntentSpan}
  * attaches to its VIEW intent. Read only.</p>
  *
- * <p>URI: content://org.jasmineneo.files/f/&lt;absolute path, encoded&gt;</p>
+ * <p>URI: content://org.jasmineng.files/f/&lt;absolute path, encoded&gt;</p>
  */
 public class JasmineFileProvider extends ContentProvider {
-    public static final String AUTHORITY = "org.jasmineneo.files";
+    public static final String AUTHORITY = "org.jasmineng.files";
 
     public static Uri uriFor(File file) {
         return new Uri.Builder().scheme("content").authority(AUTHORITY)

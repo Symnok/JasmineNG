@@ -9,6 +9,8 @@ public class ProfilesAdapterItem {
     public int port;
     public int profile_type = -1;
     public String id = "";
+    /** See IMProfile.accountName. */
+    public String accountName = "";
     public String host = "";
     public String pass = "";
     public String server = "";

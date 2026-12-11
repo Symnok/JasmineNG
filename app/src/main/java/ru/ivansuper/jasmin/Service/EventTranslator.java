@@ -24,7 +24,7 @@ import ru.ivansuper.jasmin.resources;
  * to one of the {@code TYPE_*} constants defined in this class.
  */
 public class EventTranslator {
-    public static final String ACTION = "org.jasmineneo.JASMINE_NOTIFICATION";
+    public static final String ACTION = "org.jasmineng.JASMINE_NOTIFICATION";
     public static final int PROFILE_TYPE_ICQ = 0;
     public static final int PROFILE_TYPE_JABBER = 1;
     public static final int PROFILE_TYPE_MRIM = 2;

@@ -151,7 +151,7 @@ public class JProtocol {
     /** The caps element of a presence: with the hash, servers send the PEP events asked for by "+notify". */
     public static synchronized Node createCaps() {
         if (capsVer == null) {
-            StringBuilder s = new StringBuilder("client/mobile//Jasmine IM<");
+            StringBuilder s = new StringBuilder("client/mobile//JasmineNG<");
             for (String v : features()) {
                 s.append(v).append('<');
             }
@@ -175,7 +175,7 @@ public class JProtocol {
         node.putParameter("id", str2);
         Node node2 = new Node("query", "", "http://jabber.org/protocol/disco#info");
         node2.params = vector;
-        node2.putChild(new Node("identity").putParameter("category", "client").putParameter("type", "mobile").putParameter("name", "Jasmine IM"));
+        node2.putChild(new Node("identity").putParameter("category", "client").putParameter("type", "mobile").putParameter("name", "JasmineNG"));
         for (String v : features()) {
             node2.putChild(new Node("feature").putParameter("var", v));
         }

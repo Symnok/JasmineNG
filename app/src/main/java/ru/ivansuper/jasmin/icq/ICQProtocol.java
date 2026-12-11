@@ -165,7 +165,7 @@ public class ICQProtocol {
     }
 
     public static ByteBuffer createXORLogin(int seq, String uin, String password) throws Exception {
-        String pass = password.length() > 8 ? password.substring(0, 8) : password;
+        String pass = preparePassword(password);
         // Allocate extra space for the long legacy client string and TLVs
         ByteBuffer buffer =
                 new ByteBuffer(ContactListActivity.UPDATE_BLINK_STATE + CLIENT_STRING.length());
@@ -220,7 +220,7 @@ public class ICQProtocol {
      * @noinspection unused
      */
     public static ByteBuffer createEMAILLogin(int seq, String email, String password) throws Exception {
-        String pass = password.length() > 8 ? password.substring(0, 8) : password;
+        String pass = preparePassword(password);
         ByteBuffer buffer = new ByteBuffer(ContactListActivity.UPDATE_BLINK_STATE);
         buffer.writeDWord(1);
         buffer.writeWord(86);
@@ -1212,12 +1212,15 @@ public class ICQProtocol {
         return FLAP.createFlap((byte) 2, seq, snc);
     }
 
+    /** The ICQ servers of old took 8 characters; today's take up to 16. */
+    private static final int MAX_PASSWORD = 16;
+
     public static String preparePassword(String source) {
         if (source == null) {
             return "null";
         }
-        if (source.length() > 8) {
-            return source.substring(0, 8);
+        if (source.length() > MAX_PASSWORD) {
+            return source.substring(0, MAX_PASSWORD);
         }
         return source;
     }

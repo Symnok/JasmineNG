@@ -6,12 +6,12 @@
     <PreferenceScreen
         android:key="ms_profiles_manager"
         android:title="Управление аккаунтами">
-        <intent android:action="org.jasmineneo.PROFILES_MANAGER" android:targetPackage="org.jasmineneo" android:targetClass="ru.ivansuper.jasmin.ProfilesActivity" />
+        <intent android:action="org.jasmineng.PROFILES_MANAGER" android:targetPackage="org.jasmineng" android:targetClass="ru.ivansuper.jasmin.ProfilesActivity" />
     </PreferenceScreen>
     <PreferenceScreen
         android:key="ms_media_manager"
         android:title="Настройки звуков">
-        <intent android:action="org.jasmineneo.MEDIA_MANAGER" android:targetPackage="org.jasmineneo" android:targetClass="ru.ivansuper.jasmin.MediaManagerActivity" />
+        <intent android:action="org.jasmineng.MEDIA_MANAGER" android:targetPackage="org.jasmineng" android:targetClass="ru.ivansuper.jasmin.MediaManagerActivity" />
     </PreferenceScreen>
     <PreferenceScreen
         android:key="ms_smileys_manager"
@@ -19,7 +19,7 @@
         <PreferenceScreen
             android:key="ms_smileys"
             android:title="Смайлпаки">
-            <intent android:action="org.jasmineneo.SMILEYS_MANAGER" android:targetPackage="org.jasmineneo" android:targetClass="ru.ivansuper.jasmin.SmileysManagerActivity" />
+            <intent android:action="org.jasmineng.SMILEYS_MANAGER" android:targetPackage="org.jasmineng" android:targetClass="ru.ivansuper.jasmin.SmileysManagerActivity" />
         </PreferenceScreen>
         <ru.ivansuper.jasmin.Preferences.SmileysSizePickerSlide
             android:defaultValue="100"
@@ -257,7 +257,7 @@
             android:key="ms_preload_history"
             android:title="Подгружать историю" />
         <PreferenceScreen android:key="ms_history_tools">
-            <intent android:action="org.jasmineneo.HISTORY_TOOLS" android:targetPackage="org.jasmineneo" android:targetClass="ru.ivansuper.jasmin.HistoryTools.ExportImportActivity" />
+            <intent android:action="org.jasmineng.HISTORY_TOOLS" android:targetPackage="org.jasmineng" android:targetClass="ru.ivansuper.jasmin.HistoryTools.ExportImportActivity" />
         </PreferenceScreen>
     </PreferenceScreen>
     <PreferenceScreen
@@ -267,7 +267,7 @@
         <PreferenceScreen
             android:key="ms_colors"
             android:title="Редактор цветовой схемы">
-            <intent android:action="org.jasmineneo.color_editor.COLOR_EDITOR" android:targetPackage="org.jasmineneo" android:targetClass="ru.ivansuper.jasmin.color_editor.ColorEditorActivity" />
+            <intent android:action="org.jasmineng.color_editor.COLOR_EDITOR" android:targetPackage="org.jasmineng" android:targetClass="ru.ivansuper.jasmin.color_editor.ColorEditorActivity" />
         </PreferenceScreen>
         <ru.ivansuper.jasmin.Preferences.BackgroundPicker
             android:defaultValue="0"
@@ -401,5 +401,11 @@
         <CheckBoxPreference
             android:defaultValue="true"
             android:key="ms_auth_request_presence" />
+    </PreferenceScreen>
+    <PreferenceScreen android:key="ms_backup">
+        <Preference android:key="ms_backup_accounts" />
+        <Preference android:key="ms_restore_accounts" />
+        <Preference android:key="ms_backup_settings" />
+        <Preference android:key="ms_restore_settings" />
     </PreferenceScreen>
 </PreferenceScreen>

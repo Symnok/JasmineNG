@@ -1,11 +1,29 @@
-# Jasmine IM
+# JasmineNG
 
-Jasmine IM is an ICQ client for Android. It also supports Jabber (XMPP) and Mail.ru Agent accounts.
+[English](README.md) | [Русский](README.ru.md) | [Українська](README.uk.md) | [עברית](README.he.md)
+
+JasmineNG is a Jabber/XMPP and OSCAR/ICQ compatible client for Android, based on
+[JasmineIM](https://github.com/Symnok/JasmineIM).
 
 Built-in ICQ server presets: KICQ, Mandarin, Jimm.Online, logon.chat and NINA. You can also enter
 your own server.
 
 ICQ messages can be encrypted end-to-end: see [ENCRYPTION.md](ENCRYPTION.md).
+
+## Changes compared to JasmineIM
+
+- Bug fixes
+- OMEMO support for Jabber
+- Voice calls for Jabber
+- File transfer for Jabber
+- File transfer for OSCAR/ICQ using ARS Proxy
+- File transfer for OSCAR using the Open OSCAR File Upload API (supported by Jimm.Online)
+- Additional options in the contact context menu for requesting and granting authorization and
+  presence status
+- Additional settings for automatically accepting authorization and presence requests
+- Account names: give an account your own name, shown on the main screen
+- The password can be up to 16 digits
+- Backup and restore of accounts and settings
 
 ## Building
 
@@ -26,9 +44,9 @@ The APKs are copied to `builds/`.
 
 ## This version
 
-- **Symnok ([@Symnok](https://github.com/Symnok))**: this version,
-  [Symnok/JasmineIM](https://github.com/Symnok/JasmineIM)
+- **Symnok ([@Symnok](https://github.com/Symnok))**: JasmineNG, and the version of Jasmine IM it is
+  based on, [Symnok/JasmineIM](https://github.com/Symnok/JasmineIM)
 
 ## License
 
-Jasmine IM is free software, released under the [GNU General Public License v3](LICENSE).
+JasmineNG is free software, released under the [GNU General Public License v3](LICENSE).

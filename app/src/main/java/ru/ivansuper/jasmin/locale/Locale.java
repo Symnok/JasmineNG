@@ -55,7 +55,7 @@ public class Locale {
         //noinspection DataFlowIssue,deprecation
         int current = Integer.parseInt(PreferenceManager.getDefaultSharedPreferences(resources.ctx).getString("ms_select_language", "0"));
         ArrayList<Language> list = getAvailable();
-        if (current > list.size()) {
+        if (current >= list.size()) {
             current = DEFAULT;
         }
         Language language = list.get(current);
@@ -113,6 +113,7 @@ public class Locale {
         list.add(language2);
         Language language3 = new Language("Українська локалізація", "Українська", "WJFSDisaster", "locale/UA.txt", true);
         list.add(language3);
+        list.add(new Language("תרגום לעברית", "עברית", "Symnok", "locale/HE.txt", true));
         return list;
     }
 

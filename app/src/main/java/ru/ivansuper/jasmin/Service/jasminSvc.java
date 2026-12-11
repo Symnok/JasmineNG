@@ -114,7 +114,7 @@ public class jasminSvc extends Service implements SharedPreferences.OnSharedPref
     public static final int MULTICONNECT_NOTIFY_ID = 65532;
     public static final int AVATAR_PROGRESS_NOTIFY_ID = 65533;
 
-    public static final String ACTION_PING = "org.jasmineneo.PING";
+    public static final String ACTION_PING = "org.jasmineng.PING";
 
     public static IntentFilter INTENT_FILTER = null;
 
@@ -245,7 +245,7 @@ public class jasminSvc extends Service implements SharedPreferences.OnSharedPref
             if (!this.wakeLocks.isEmpty()) {
                 if (this.tempWakeLock == null || !this.tempWakeLock.isHeld()) {
                     PowerManager pMan = (PowerManager) getSystemService(Context.POWER_SERVICE);
-                    this.tempWakeLock = pMan.newWakeLock(268435457, "org.jasmineneo_reconnect_wake");
+                    this.tempWakeLock = pMan.newWakeLock(268435457, "org.jasmineng_reconnect_wake");
                     this.tempWakeLock.acquire(10 * 60 * 1000L /*10 minutes*/);
                 }
             } else if (this.tempWakeLock != null && this.tempWakeLock.isHeld()) {
@@ -378,7 +378,7 @@ public class jasminSvc extends Service implements SharedPreferences.OnSharedPref
     @SuppressLint("UseRequiresApi")
     @TargetApi(Build.VERSION_CODES.O)
     private void createNotificationChannel() {
-        NotificationBuilder.createChannel(this, CHANNEL_ID, "JasmineNeo Channel", NotificationManager.IMPORTANCE_DEFAULT);
+        NotificationBuilder.createChannel(this, CHANNEL_ID, "JasmineNG Channel", NotificationManager.IMPORTANCE_DEFAULT);
     }
 
     @TargetApi(Build.VERSION_CODES.O)
@@ -411,7 +411,7 @@ public class jasminSvc extends Service implements SharedPreferences.OnSharedPref
             }
 
             builder.setSmallIcon(icon);
-            builder.setContentTitle("Jasmine IM");
+            builder.setContentTitle("JasmineNG");
             builder.setContentText("");
             builder.setContentIntent(contentIntent);
             builder.setAutoCancel(true);
@@ -445,7 +445,7 @@ public class jasminSvc extends Service implements SharedPreferences.OnSharedPref
                 setLatestEventInfo.invoke(
                         notification,
                         this,
-                        "Jasmine IM",
+                        "JasmineNG",
                         "",
                         contentIntent
                 );
@@ -453,7 +453,7 @@ public class jasminSvc extends Service implements SharedPreferences.OnSharedPref
                 //noinspection CallToPrintStackTrace
                 e.printStackTrace();
                 // fallback
-                notification = new Notification(icon, "Jasmine IM", System.currentTimeMillis());
+                notification = new Notification(icon, "JasmineNG", System.currentTimeMillis());
                 notification.flags |= Notification.FLAG_AUTO_CANCEL;
             }
         }
@@ -496,13 +496,13 @@ public class jasminSvc extends Service implements SharedPreferences.OnSharedPref
         INTENT_FILTER.addAction("android.intent.action.SCREEN_ON");
         INTENT_FILTER.addAction(ACTION_PING);
         INTENT_FILTER.addAction(EventTranslator.ACTION);
-        INTENT_FILTER.addAction("org.jasmineneo.REQUEST_STATE");
+        INTENT_FILTER.addAction("org.jasmineng.REQUEST_STATE");
         initPluginsKernel();
         this.receiver = new BReceiver(this);
         AndroidCompat.registerReceiver(this, this.receiver, INTENT_FILTER);
         if (this.sharedPreferences.getBoolean("ms_wake_lock", false)) {
             PowerManager pMan = (PowerManager) getSystemService(Context.POWER_SERVICE);
-            this.wakeLock = pMan.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "org.jasmineneo_wake");
+            this.wakeLock = pMan.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "org.jasmineng_wake");
             this.wakeLock.acquire(); // Hold indefinitely until released
             Log.v("POWER", "WAKE_LOCK ENABLED");
         }

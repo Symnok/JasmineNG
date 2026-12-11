@@ -107,6 +107,7 @@ public class ProfilesManager {
                             if (sNICK != null) {
                                 profile.nickname = sNICK;
                             }
+                            profile.accountName = loadAccountName(profile);
                             this.profiles.add(profile);
                             continue;
                         case IMProfile.JABBER:
@@ -146,6 +147,7 @@ public class ProfilesManager {
                                 sNICK2 = proceedISEM_B(nick2);
                             }
                             JProfile jprofile = new JProfile(this.svc, ID, Host, Server, port, sPASS2, sNICK2, use_compression, use_tls, use_sasl, autoconnect2, this.EnableFeatureFirstTime || enabled2, type);
+                            jprofile.accountName = loadAccountName(jprofile);
                             this.profiles.add(jprofile);
                             //noinspection ResultOfMethodCallIgnored
                             dis.skip(121L);
@@ -183,7 +185,27 @@ public class ProfilesManager {
         }
     }
 
+    private static String accountKey(IMProfile p) {
+        return p.profile_type + ":" + p.ID + (p instanceof JProfile ? "@" + ((JProfile) p).host : "");
+    }
+
+    private String loadAccountName(IMProfile p) {
+        return this.svc.getSharedPreferences("account_names", 0).getString(accountKey(p), "");
+    }
+
+    /** Written whole, so a deleted account, or one whose ID changed, leaves no old name. */
+    private void saveAccountNames() {
+        android.content.SharedPreferences.Editor e = this.svc.getSharedPreferences("account_names", 0).edit().clear();
+        for (IMProfile p : this.profiles) {
+            if (p.accountName.length() > 0) {
+                e.putString(accountKey(p), p.accountName);
+            }
+        }
+        e.commit();
+    }
+
     public final synchronized void writeProfilesToFile() {
+        saveAccountNames();
         try {
             File profs = new File(resources.dataPath + "profiles.cfg");
             //noinspection ResultOfMethodCallIgnored

@@ -98,7 +98,7 @@ public class JProfile extends IMProfile {
     private int messages_seq = 0;
     /** OMEMO, file upload and voice calls. */
     public final JExtras extras = new JExtras(this);
-    public String resource = "JasmineIM";
+    public String resource = "JasmineNG";
     public Vector<ContactlistItem> contacts = new Vector<>();
     private final reconnector rcn = new reconnector();
     public Vector<GoogleMail.Mail> google_mail = new Vector<>();
@@ -747,7 +747,7 @@ public class JProfile extends IMProfile {
                 iq5.putParameter("to", FROM);
                 iq5.putParameter("id", PID);
                 Node query3 = new Node("query", "", "jabber:iq:version");
-                Node name = new Node("name", "Jasmine IM");
+                Node name = new Node("name", "JasmineNG");
                 Node version = new Node("version", resources.VERSION + VERSION_SUFFIX);
                 Node os = new Node("os", "Android " + resources.OS_VERSION_STR + " (" + resources.SOFTWARE_STR + ")[" + resources.DEVICE_STR + "]");
                 query3.putChild(name);

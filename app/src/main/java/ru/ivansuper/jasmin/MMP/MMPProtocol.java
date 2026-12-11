@@ -102,12 +102,12 @@ public class MMPProtocol {
         data.writeLPSA(ID);
         data.writeLPSA(PASS);
         data.writeDWordLE(86);
-        data.writeLPSA("client=\"Jasmine IM\" version=\"" + resources.VERSION + "\" desc=\"Mail.ru Agent module\"");
+        data.writeLPSA("client=\"JasmineNG\" version=\"" + resources.VERSION + "\" desc=\"Mail.ru Agent module\"");
         data.writeLPSA("ru");
         data.writeDWordLE(16);
         data.writeDWordLE(1);
         data.writeLPSA("geo-list");
-        data.writeLPSA("Jasmine IM for Android");
+        data.writeLPSA("JasmineNG for Android");
         return Packet.createPacket(seq, 4216, data);
     }
 

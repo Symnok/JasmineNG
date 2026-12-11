@@ -680,7 +680,7 @@ public class Conference {
             iq.putParameter("to", xml.getParameter("from"));
             iq.putParameter("id", PID);
             Node query3 = new Node("query", "", "jabber:iq:version");
-            Node name = new Node("name", "Jasmine IM");
+            Node name = new Node("name", "JasmineNG");
             Node version = new Node("version", resources.VERSION);
             Node os = new Node("os", "Android " + resources.OS_VERSION_STR + " (" + resources.SOFTWARE_STR + ")[" + resources.DEVICE_STR + "]");
             query3.putChild(name);

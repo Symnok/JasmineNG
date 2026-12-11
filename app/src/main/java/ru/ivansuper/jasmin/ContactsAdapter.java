@@ -120,7 +120,7 @@ public class ContactsAdapter extends MultiColumnAdapter {
                     case 0:
                         ICQProfile profile = (ICQProfile) im_profile;
                         ICQGroup grp = new ICQGroup();
-                        grp.name = profile.ID;
+                        grp.name = profile.getTitle();
                         grp.itemType = 3;
                         grp.profile = profile;
                         this.displayList.add(grp);
@@ -200,7 +200,7 @@ public class ContactsAdapter extends MultiColumnAdapter {
                         JProfile jprofile = (JProfile) profiles.get(i);
                         ICQGroup grp2 = new ICQGroup();
                         grp2.id = jprofile.ID.hashCode();
-                        grp2.name = jprofile.ID;
+                        grp2.name = jprofile.getTitle();
                         grp2.itemType = 5;
                         grp2.jprofile = jprofile;
                         this.displayList.add(grp2);
@@ -395,7 +395,7 @@ public class ContactsAdapter extends MultiColumnAdapter {
                     case 0:
                         ICQProfile profile = (ICQProfile) profiles.get(i);
                         ICQGroup grp = new ICQGroup();
-                        grp.name = profile.ID;
+                        grp.name = profile.getTitle();
                         grp.itemType = 3;
                         grp.profile = profile;
                         this.displayList.add(grp);
@@ -441,7 +441,7 @@ public class ContactsAdapter extends MultiColumnAdapter {
                         JProfile vprofile = (JProfile) profiles.get(i);
                         ICQGroup grp2 = new ICQGroup();
                         grp2.id = vprofile.ID.hashCode();
-                        grp2.name = vprofile.ID;
+                        grp2.name = vprofile.getTitle();
                         grp2.itemType = 5;
                         grp2.jprofile = vprofile;
                         this.displayList.add(grp2);
@@ -814,7 +814,7 @@ public class ContactsAdapter extends MultiColumnAdapter {
                         Vector<ContactlistItem> contacts = profile.contactlist.getContactsA();
                         if (profile.contactlist.isAnyChatOpened()) {
                             ContactsSplitter splitter = new ContactsSplitter();
-                            splitter.name = improfile.ID;
+                            splitter.name = improfile.getTitle();
                             list.add(splitter);
                             Collections.sort(contacts);
                             list.addAll(contacts);
@@ -825,7 +825,7 @@ public class ContactsAdapter extends MultiColumnAdapter {
                         Vector<ContactlistItem> jcontacts = jprofile.getContacts();
                         if (jprofile.isAnyChatOpened()) {
                             ContactsSplitter splitter2 = new ContactsSplitter();
-                            splitter2.name = improfile.ID;
+                            splitter2.name = improfile.getTitle();
                             list.add(splitter2);
                             Collections.sort(jcontacts);
                             list.addAll(jcontacts);
@@ -836,7 +836,7 @@ public class ContactsAdapter extends MultiColumnAdapter {
                         Vector<ContactlistItem> mmp_contacts = mmp_profile.getContactsA();
                         if (mmp_profile.isAnyChatOpened()) {
                             ContactsSplitter splitter3 = new ContactsSplitter();
-                            splitter3.name = improfile.ID;
+                            splitter3.name = improfile.getTitle();
                             list.add(splitter3);
                             Collections.sort(mmp_contacts);
                             list.addAll(mmp_contacts);
@@ -925,7 +925,7 @@ public class ContactsAdapter extends MultiColumnAdapter {
                         if (!jprofile.conference_items.isEmpty()) {
                             Collections.sort(jprofile.conference_items);
                             ContactsSplitter splitter = new ContactsSplitter();
-                            splitter.name = improfile.ID;
+                            splitter.name = improfile.getTitle();
                             confs.add(splitter);
                             confs.addAll(jprofile.conference_items);
                         } else {

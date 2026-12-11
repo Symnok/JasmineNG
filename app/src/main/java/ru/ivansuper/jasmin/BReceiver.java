@@ -86,7 +86,7 @@ public class BReceiver extends BroadcastReceiver {
                 } else {
                     Media.phone_mode = 1;
                 }
-            } else if (intent.getAction().startsWith("org.jasmineneo.REQUEST_STATE")) {
+            } else if (intent.getAction().startsWith("org.jasmineng.REQUEST_STATE")) {
                 if (!mWidgetLocked) {
                     if (SystemClock.uptimeMillis() - this.mLastRequestTimestamp < WIDGET_REQUESTS_INTERVAL) {
                         this.mFastRequestsCount++;

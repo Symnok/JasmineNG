@@ -91,7 +91,7 @@ public final class Omemo {
         this.link = link;
     }
 
-    /** JasmineNeo: the object outlives a connection; a new login looks device lists and bundles up again. */
+    /** JasmineNG: the object outlives a connection; a new login looks device lists and bundles up again. */
     public void newLogin() {
         fetched.clear();
         broken.clear();

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  *
  * This file is part of QipIM: https://github.com/Symnok/QipIM-Android
- * Based on QipIM by Symnok - https://github.com/Symnok/QipIM-Android (changed for JasmineNeo, 2026)
+ * Based on QipIM by Symnok - https://github.com/Symnok/QipIM-Android (changed for JasmineNG, 2026)
  *
  * This program is free software: you can redistribute it and/or modify it under the terms of the
  * GNU General Public License version 3 as published by the Free Software Foundation, with the
@@ -51,8 +51,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class CallCenter implements Calls.Ui {
     private static final String TAG = "jasmin/call";
     private static final int NOTIFY_ID = 0x51C0;
-    public static final String ACTION_DECLINE = "org.jasmineneo.call.DECLINE";
-    public static final String ACTION_HANGUP = "org.jasmineneo.call.HANGUP";
+    public static final String ACTION_DECLINE = "org.jasmineng.call.DECLINE";
+    public static final String ACTION_HANGUP = "org.jasmineng.call.HANGUP";
 
     /** The call screen listens here (main thread). */
     public interface Listener {

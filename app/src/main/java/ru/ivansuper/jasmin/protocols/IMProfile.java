@@ -65,6 +65,8 @@ public abstract class IMProfile implements Openable {
     public int profile_type = -1;
     public String nickname = "";
     public String ID = "";
+    /** The name the user gave the account, shown on the main screen instead of the ID; empty = none. */
+    public String accountName = "";
     public int status = STATUS_OFFLINE;
     public int connection_status = 0;
 
@@ -76,6 +78,11 @@ public abstract class IMProfile implements Openable {
     public interface BottomPanelNotifier {
         void onConnectionStatusChanged();
         void onStatusChanged();
+    }
+
+    /** What the main screen calls the account. */
+    public final String getTitle() {
+        return accountName.length() > 0 ? accountName : ID;
     }
 
     public abstract void startConnecting();

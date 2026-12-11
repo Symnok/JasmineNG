@@ -438,7 +438,7 @@ public final class OscarUpload {
         c.setInstanceFollowRedirects(false); // the token and the password stay with jimm.online
         c.setUseCaches(false);
         c.setRequestProperty("Accept", path.endsWith("=jpeg") ? "image/jpeg" : path.matches("/api/app/files/[pvc][0-9a-f]{32}") ? "*/*" : "application/json");
-        c.setRequestProperty("User-Agent", "JasmineNeo");
+        c.setRequestProperty("User-Agent", "JasmineNG");
         if (token != null) {
             c.setRequestProperty("Authorization", "Bearer " + token);
         }

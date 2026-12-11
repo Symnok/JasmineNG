@@ -102,7 +102,7 @@ public class debug {
                 out.print("OS Version: " + Build.VERSION.SDK_INT + " " + Build.VERSION.RELEASE + "\n\n");
                 out.print("Available memory/Heap size: " + resources.DEVICE_HEAP_SIZE + " MB\n\n");
                 out.print("Used memory: " + resources.DEVICE_HEAP_USED_SIZE + " MB\n\n");
-                out.print("Jasmine IM Version: " + resources.VERSION);
+                out.print("JasmineNG Version: " + resources.VERSION);
                 ex.printStackTrace(out);
                 out.close();
                 File marker = new File(resources.dataPath + "ForceClosed.marker");

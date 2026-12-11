@@ -58,7 +58,8 @@ public class ProfilesAdapter extends BaseAdapter {
         item.setGravity(16);
         item.setPadding(5, 10, 5, 10);
         TextView label = new TextView(resources.ctx);
-        label.setText(this.profiles.get(arg0).id);
+        ProfilesAdapterItem data = this.profiles.get(arg0);
+        label.setText(data.accountName.length() > 0 ? data.accountName + " (" + data.id + ")" : data.id);
         label.setTextColor(-1);
         label.setTextSize(20.0f);
         label.setPadding(10, 0, 0, 0);

@@ -122,6 +122,12 @@ public class SettingsActivity extends PreferenceActivity {
     }
 
     @Override
+    protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        ru.ivansuper.jasmin.Preferences.Backup.onActivityResult(this, requestCode, resultCode, data);
+    }
+
+    @Override
     public boolean onPreferenceTreeClick(PreferenceScreen preferenceScreen, Preference preference) {
         boolean result = super.onPreferenceTreeClick(preferenceScreen, preference);
         if (preference instanceof PreferenceScreen) {
@@ -163,6 +169,7 @@ public class SettingsActivity extends PreferenceActivity {
      * @param prefs The {@link PreferenceScreen} containing the preferences to be set up.
      */
     private void proceedSetup(PreferenceScreen prefs) {
+        ru.ivansuper.jasmin.Preferences.Backup.attach(this, prefs);
         final Locker locker = new Locker();
 
         final Preference p = prefs.findPreference("ms_chats_at_top");
