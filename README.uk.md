@@ -1,6 +1,6 @@
 # JasmineNG
 
-[English](README.md) | [Русский](README.ru.md) | [Українська](README.uk.md) | [עברית](README.he.md)
+[English](README.md) | [Русский](README.ru.md) | [Українська](README.uk.md)
 
 JasmineNG — клієнт для Android, сумісний з Jabber/XMPP та OSCAR/ICQ, створений на основі
 [JasmineIM](https://github.com/Symnok/JasmineIM).
