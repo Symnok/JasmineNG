@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the voice edition: the calls' permissions, call screen and notification buttons -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
+    <!-- during a call the service is also a "microphone" one (Android 14+), so the call goes on with the screen off -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+    <application>
+        <service android:name="ru.ivansuper.jasmin.Service.jasminSvc" android:foregroundServiceType="specialUse|microphone" tools:replace="android:foregroundServiceType"/>
+        <activity android:exported="false" android:name="ru.ivansuper.jasmin.jabber.calls.CallActivity" android:label="JasmineNeo" android:launchMode="singleTask" android:taskAffinity="org.jasmineneo.call" android:excludeFromRecents="true" android:screenOrientation="portrait" android:showWhenLocked="true" android:turnScreenOn="true" android:theme="@android:style/Theme.Material.NoActionBar"/>
+        <receiver android:exported="false" android:name="ru.ivansuper.jasmin.jabber.calls.CallActionReceiver"/>
+    </application>
+</manifest>

@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <application
+        android:name="ru.ivansuper.jasmin.base.APP"
+        android:icon="@drawable/icon"
+        android:label="JasmineNeo"
+        android:largeHeap="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:requestLegacyExternalStorage="true"
+        android:enableOnBackInvokedCallback="false"
+        android:theme="@style/WallpaperNoTitleTheme"
+        tools:ignore="UnusedAttribute">
+
+        <activity
+            android:name="ru.ivansuper.jasmin.main"
+            android:clearTaskOnLaunch="true"
+            android:configChanges="orientation|keyboardHidden"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:noHistory="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:windowSoftInputMode="stateAlwaysHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="ContactListActivity"
+            android:clearTaskOnLaunch="true"
+            android:configChanges="orientation|keyboardHidden"
+            android:launchMode="singleTask"
+            android:noHistory="false"
+            android:theme="@style/WallpaperNoTitleTheme" />
+
+        <activity
+            android:name="ProfilesActivity"
+            android:configChanges="orientation|keyboardHidden"
+            android:exported="false"
+            android:finishOnTaskLaunch="true"
+            android:launchMode="singleTask"
+            android:noHistory="true">
+            <intent-filter>
+                <category android:name="android.intent.category.DEFAULT" />
+                <action android:name="org.jasmineneo.PROFILES_MANAGER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="SettingsActivity"
+            android:configChanges="uiMode|screenLayout|orientation|keyboardHidden|keyboard"
+            android:exported="false"
+            android:finishOnTaskLaunch="true"
+            android:launchMode="singleTask"
+            android:noHistory="false"
+            android:theme="@style/SettingsTheme" />
+
+        <activity
+            android:name="ContactHistoryActivity"
+            android:configChanges="orientation|keyboardHidden"
+            android:exported="false"
+            android:finishOnTaskLaunch="true"
+            android:launchMode="singleInstance"
+            android:noHistory="true"
+            android:windowSoftInputMode="stateAlwaysHidden" />
+
+        <activity
+            android:name=".color_editor.ColorEditorActivity"
+            android:configChanges="orientation|keyboardHidden"
+            android:exported="false"
+            android:finishOnTaskLaunch="true"
+            android:launchMode="singleInstance"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoTitleBar">
+            <intent-filter>
+                <category android:name="android.intent.category.DEFAULT" />
+                <action android:name="org.jasmineneo.color_editor.COLOR_EDITOR" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="SmileysManagerActivity"
+            android:configChanges="orientation|keyboardHidden"
+            android:exported="false"
+            android:finishOnTaskLaunch="true"
+            android:launchMode="singleTask"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoTitleBar">
+            <intent-filter>
+                <category android:name="android.intent.category.DEFAULT" />
+                <action android:name="org.jasmineneo.SMILEYS_MANAGER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="FileBrowserActivity"
+            android:configChanges="orientation|keyboardHidden"
+            android:exported="false"
+            android:finishOnTaskLaunch="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoTitleBar" />
+
+        <activity
+            android:name="MediaManagerActivity"
+            android:configChanges="orientation|keyboardHidden"
+            android:exported="false"
+            android:finishOnTaskLaunch="true"
+            android:launchMode="singleTask"
+            android:noHistory="false"
+            android:theme="@android:style/Theme.NoTitleBar">
+            <intent-filter>
+                <category android:name="android.intent.category.DEFAULT" />
+                <action android:name="org.jasmineneo.MEDIA_MANAGER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="SmileysSelector"
+            android:configChanges="orientation|keyboardHidden"
+            android:exported="false"
+            android:finishOnTaskLaunch="true"
+            android:noHistory="true" />
+
+        <activity
+            android:name="SearchActivity"
+            android:configChanges="orientation|keyboardHidden"
+            android:exported="false"
+            android:finishOnTaskLaunch="true"
+            android:launchMode="singleInstance"
+            android:noHistory="true" />
+
+        <activity
+            android:name=".jabber.GMail.GMailActivity"
+            android:configChanges="orientation|keyboardHidden"
+            android:exported="false"
+            android:finishOnTaskLaunch="true"
+            android:launchMode="singleTask"
+            android:noHistory="true" />
+
+        <activity
+            android:name=".jabber.XMLConsole.XMLConsoleActivity"
+            android:configChanges="orientation|keyboardHidden"
+            android:exported="false"
+            android:finishOnTaskLaunch="true"
+            android:launchMode="singleTask"
+            android:noHistory="true" />
+
+        <activity
+            android:name=".jabber.conference.BannedListActivity"
+            android:configChanges="orientation|navigation|keyboardHidden"
+            android:exported="false"
+            android:finishOnTaskLaunch="true"
+            android:launchMode="singleTask"
+            android:theme="@android:style/Theme.Black.NoTitleBar" />
+
+        <activity
+            android:name=".jabber.disco.DiscoActivity"
+            android:configChanges="orientation|keyboardHidden"
+            android:exported="false"
+            android:finishOnTaskLaunch="true"
+            android:launchMode="singleTask" />
+
+        <activity
+            android:name=".jabber.bookmarks.BookmarksActivity"
+            android:configChanges="orientation|keyboardHidden"
+            android:exported="false"
+            android:finishOnTaskLaunch="true"
+            android:launchMode="singleTask" />
+
+        <activity
+            android:name=".HistoryTools.ExportImportActivity"
+            android:configChanges="orientation|keyboardHidden"
+            android:exported="false"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="org.jasmineneo.HISTORY_TOOLS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".Service.jasminSvc"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <!-- Android 14+: the keep-alive connection to the IM servers. Not dataSync: from Android 15
+                 that type is stopped after 6 hours a day. -->
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the connection to the instant messaging servers so messages arrive in real time" />
+            <intent-filter>
+                <action android:name="org.jasmineneo.PING" />
+            </intent-filter>
+        </service>
+
+        <provider
+            android:name="ru.ivansuper.jasmin.icq.FileTransfer.JasmineFileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <receiver
+            android:name=".BReceiver"
+            android:exported="false"
+            tools:ignore="Instantiatable" />
+
+    </application>
+
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:ignore="ManifestOrder" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- the app's own files are in its external files dir, which needs no permission from Android 4.4;
+         these are for picking files to send (the file browser) -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29"
+        tools:ignore="ScopedStorage" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <!-- Android 13+: what the file browser can see outside the app's own folder -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Required for Android 13+ to show notifications and enable vibration -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Android 14+: the service type above -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- asks once to be left out of battery optimization, so Doze does not cut the connection -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+</manifest>

@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/msg_day_separator"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:padding="4dp"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:id="@+id/chat_item_back"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:focusableInTouchMode="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/chat_item_top_panel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/msg_sts_icon"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingLeft="1sp"
+                        android:paddingRight="2sp"
+                        android:src="@drawable/icq_msg_out_confirmed" />
+
+                    <TextView
+                        android:id="@+id/msg_nick"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:drawingCacheQuality="low"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/msg_time"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:drawingCacheQuality="low"
+                        android:gravity="right"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:descendantFocusability="beforeDescendants"
+                    android:drawingCacheQuality="low"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/msg_status"
+                        android:layout_width="2sp"
+                        android:layout_height="match_parent"
+                        android:layout_marginLeft="2sp"
+                        android:background="#ffaaaa00"
+                        android:orientation="horizontal" />
+
+                    <LinearLayout
+                        android:id="@+id/msg_container"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_marginEnd="16dp"
+                        android:layout_marginVertical="4dp"
+                        android:maxWidth="320dp"
+                        android:orientation="vertical">
+
+                        <ru.ivansuper.jasmin.ui.MyTextView
+                            android:id="@+id/msg_text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_margin="2sp" />
+
+                        <!-- Jabber attachment: the picture, and the file's name -->
+                        <ImageView
+                            android:id="@+id/msg_file_picture"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:adjustViewBounds="true"
+                            android:maxWidth="240dp"
+                            android:maxHeight="240dp"
+                            android:layout_margin="4dp"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/msg_file"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:padding="6dp"
+                            android:visibility="gone" />
+
+                        <!-- authorization request -->
+                        <LinearLayout
+                            android:id="@+id/auth_layout"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:visibility="gone">
+
+                            <ru.ivansuper.jasmin.ui.MyButton
+                                android:id="@+id/auth_accept"
+                                style="?android:attr/buttonStyleSmall"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_margin="4dp"
+                                android:minHeight="44dp"
+                                android:minWidth="110dp" />
+
+                            <ru.ivansuper.jasmin.ui.MyButton
+                                android:id="@+id/auth_reject"
+                                style="?android:attr/buttonStyleSmall"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_margin="4dp"
+                                android:minHeight="44dp"
+                                android:minWidth="110dp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/transfer_layout"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:id="@+id/transfer_file_name"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_margin="5sp"
+                                android:text="File name and size" />
+
+                            <ru.ivansuper.jasmin.PB
+                                android:id="@+id/transfer_progress"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_margin="3sp" />
+
+                            <LinearLayout
+                                android:layout_width="192sp"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="center_horizontal">
+
+                                <ru.ivansuper.jasmin.ui.MyButton
+                                    android:id="@+id/transfer_accept"
+                                    style="?android:attr/buttonStyleSmall"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:background="@drawable/btn_default_small"
+                                    android:text="Accept" />
+
+                                <ru.ivansuper.jasmin.ui.MyButton
+                                    android:id="@+id/transfer_cancel"
+                                    style="?android:attr/buttonStyleSmall"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:background="@drawable/btn_default_small"
+                                    android:text="Cancel" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/quote_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:layout_margin="3sp"
+                android:src="@drawable/quote_button" />
+        </LinearLayout>
+
+        <ru.ivansuper.jasmin.ui.MCheckBox
+            android:id="@+id/chat_item_checkbox"
+            android:layout_width="wrap_content"
+            android:layout_height="36sp"
+            android:layout_gravity="center"
+            android:layout_marginRight="10sp"
+            android:clickable="false"
+            android:drawingCacheQuality="low"
+            android:focusable="false"
+            android:focusableInTouchMode="false"
+            android:gravity="center"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>
