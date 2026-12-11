@@ -47,7 +47,8 @@ gradlew assembleDebug
 ## Ця версія
 
 - **Symnok ([@Symnok](https://github.com/Symnok))**: JasmineNG та версія Jasmine IM, на якій вона
-  заснована, [Symnok/JasmineIM](https://github.com/Symnok/JasmineIM)
+  заснована, [Symnok/JasmineIM](https://github.com/Symnok/JasmineIM) та версія QipIM, на якій вона
+  заснована, [Symnok/QipIM-Android](https://github.com/Symnok/QipIM-Android)
 
 ## Ліцензія
 
