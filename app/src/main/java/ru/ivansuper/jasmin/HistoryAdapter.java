@@ -55,6 +55,12 @@ public class HistoryAdapter extends BaseAdapter {
         }
     }
 
+    public void remove(HistoryItem item) {
+        this.list.remove(item);
+        this.filtered_list.remove(item);
+        notifyDataSetChanged();
+    }
+
     private void doFilter() {
         this.filtered_list.clear();
         for (int i = 0; i < this.list.size(); i++) {

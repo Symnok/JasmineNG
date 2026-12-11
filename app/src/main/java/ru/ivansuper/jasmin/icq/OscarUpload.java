@@ -327,6 +327,35 @@ public final class OscarUpload {
         }
     }
 
+    /**
+     * Deletes a file this UIN sent from the site, for both people; false = the site has no such file of it
+     * (deleted before, expired, or somebody else's).
+     */
+    public static boolean delete(String site, String uin, String password, String id) throws IOException {
+        if (!ID.matcher(id).matches()) {
+            return false;
+        }
+        Reply r = deleteOnce(site, id, token(site, uin, password));
+        if (r.code == 401) {
+            r = deleteOnce(site, id, renew(site, uin, password));
+        }
+        if (r.code == 404) {
+            return false;
+        }
+        r.check("Delete");
+        return true;
+    }
+
+    private static Reply deleteOnce(String site, String id, String token) throws IOException {
+        HttpURLConnection c = open(site, "/api/app/files/" + id, token);
+        try {
+            c.setRequestMethod("DELETE");
+            return new Reply(c, site);
+        } finally {
+            c.disconnect();
+        }
+    }
+
     /** The site did not take the UIN and the password. */
     public static final class LoginException extends IOException {
         LoginException(String why) {

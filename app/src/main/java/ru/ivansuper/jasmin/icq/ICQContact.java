@@ -808,6 +808,81 @@ public class ICQContact extends ContactlistItem {
         }
     }
 
+    /** Removes a message from the chat and from the history on this phone. Main thread. */
+    public final void deleteMessage(HistoryItem m) {
+        loadLastHistory(); // so that what is kept of it below is whole
+        if (!this.history.remove(m)) { // it has no equals(): this one only
+            for (int i = this.history.size() - 1; i >= 0; i--) { // one of the full history's
+                HistoryItem h = this.history.get(i);
+                if (h.date == m.date && h.direction == m.direction && m.message.equals(h.message)) {
+                    this.history.remove(i);
+                    break;
+                }
+            }
+        }
+        try {
+            dumpLastHistory();
+            deleteFromHistoryFile(m);
+        } catch (Exception e) {
+            android.util.Log.w("ICQContact", "deleting a message", e);
+        }
+    }
+
+    /** The last record that is this message goes out of the history file (written anew beside it). */
+    private void deleteFromHistoryFile(HistoryItem m) throws IOException {
+        synchronized (HistoryTools.WRITE_READ_LOCKER) {
+            String path = resources.dataPath + this.profile.ID + "/history/" + this.ID + ".hst";
+            File file = new File(path);
+            byte[] data = new byte[(int) file.length()];
+            DataInputStream in = new DataInputStream(new FileInputStream(file));
+            try {
+                in.readFully(data);
+            } finally {
+                in.close();
+            }
+            if (data.length < 3 || data[0] != 85 || data[1] != 78 || data[2] != 73) {
+                return;
+            }
+            byte[] text = m.message.getBytes("UTF-16BE");
+            java.nio.ByteBuffer b = java.nio.ByteBuffer.wrap(data); // a record: 1 + 1 + 4 + 8 + 4 bytes, then the text
+            int from = -1, to = -1;
+            for (int at = 3; at + 18 <= data.length; ) {
+                int len = b.getInt(at + 14);
+                if (len < 0 || len > data.length - at - 18) {
+                    break; // damaged from here on
+                }
+                if (b.getLong(at + 6) == m.date && data[at] == (byte) m.direction && len == text.length) {
+                    boolean same = true;
+                    for (int i = 0; i < len && same; i++) {
+                        same = data[at + 18 + i] == text[i];
+                    }
+                    if (same) {
+                        from = at;
+                        to = at + 18 + len;
+                    }
+                }
+                at += 18 + len;
+            }
+            if (from < 0) {
+                return;
+            }
+            File fresh = new File(path + "_new");
+            FileOutputStream os = new FileOutputStream(fresh);
+            try {
+                os.write(data, 0, from);
+                os.write(data, to, data.length - to);
+                os.getFD().sync();
+            } finally {
+                os.close();
+            }
+            if (!fresh.renameTo(file)) {
+                //noinspection ResultOfMethodCallIgnored
+                fresh.delete();
+                throw new IOException("cannot replace " + path);
+            }
+        }
+    }
+
     public final void writeMessageToHistory(HistoryItem message) {
         dumpLastHistory();
         if (PreferenceTable.writeHistory) {

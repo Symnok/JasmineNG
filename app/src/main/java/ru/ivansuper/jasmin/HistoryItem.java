@@ -36,6 +36,8 @@ public class HistoryItem {
     public String formattedDate;
     public boolean isAuthMessage;
     public boolean isFileMessage;
+    /** The files a finished transfer put on this phone; null when there are none (or they are the user's own). */
+    public java.util.List<java.io.File> files;
     public boolean isMe;
     public boolean isTheme;
     public boolean isXtrazMessage;

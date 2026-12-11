@@ -111,6 +111,11 @@ public class ChatAdapter extends BaseAdapter {
         int limit;
         int sz_a = this.list.size() + this.cutted;
         int sz_b = this.linkToHistory.size();
+        if (sz_a > sz_b) { // messages were deleted
+            this.list.clear();
+            this.cutted = 0;
+            sz_a = 0;
+        }
         if (sz_a < sz_b) {
             this.list.addAll(this.linkToHistory.subList(sz_a, sz_b));
         }

@@ -73,6 +73,8 @@ public final class JabberFiles {
     private static final Handler ui = new Handler(Looper.getMainLooper());
     private static final Set<String> busy = new HashSet<>();
     private static final Set<String> failed = new HashSet<>();
+    /** Being downloaded, but the message was deleted meanwhile. */
+    private static final Set<String> dropped = new HashSet<>();
     private static final Set<String> decoding = new HashSet<>();
     private static final Map<String, SoftReference<Bitmap>> pictures = new HashMap<>();
     /** The message views on the screen and the link each one shows (main thread). */
@@ -167,6 +169,161 @@ public final class JabberFiles {
                 + Integer.toHexString(url.length()) + "_" + nameOf(url));
     }
 
+    // ------------------------------------------------------------------ deleting
+
+    /** The link of the file an ICQ message brought, also when no profile uses its site any more. */
+    private static String icqFileLink(HistoryItem hst) {
+        String id = hst.contact == null || hst.isXtrazMessage || hst.isAuthMessage ? null : OscarUpload.mediaId(hst.message);
+        return id == null ? null : OscarUpload.link(OscarUpload.mediaSite(hst.message), id);
+    }
+
+    /** The files an ICQ message put on this phone that are still there. Not the originals of what was sent. */
+    public static List<File> icqFiles(HistoryItem hst) {
+        java.util.LinkedHashSet<File> all = new java.util.LinkedHashSet<>();
+        String url = icqFileLink(hst);
+        if (url != null) {
+            all.add(fileOf(url));
+        }
+        if (hst.files != null) {
+            all.addAll(hst.files);
+        } else if (hst.contact != null && hst.message != null && hst.direction == 1) {
+            // a received file's message of an earlier run is only text: the names, then the folder
+            String folder = resources.JASMINE_INCOMING_FILES_PATH + hst.contact.profile.ID + "/from_" + hst.contact.ID + "/";
+            if (hst.message.trim().endsWith(" " + folder)) {
+                for (String line : hst.message.split("\n")) {
+                    if (line.length() > 0 && line.equals(safe(line))) {
+                        all.add(new File(folder + line));
+                    }
+                }
+            }
+        }
+        List<File> out = new ArrayList<>();
+        for (File f : all) {
+            if (f != null && f.isFile()) {
+                out.add(f);
+            }
+        }
+        return out;
+    }
+
+    /** Deletes those files; false when one is still there. */
+    public static boolean deleteIcqFiles(HistoryItem hst) {
+        boolean ok = true;
+        for (File f : icqFiles(hst)) {
+            ok &= f.delete();
+        }
+        String url = icqFileLink(hst);
+        if (url != null) {
+            synchronized (busy) {
+                if (busy.contains(url)) {
+                    dropped.add(url);
+                }
+            }
+            synchronized (pictures) {
+                pictures.remove(url);
+                decoding.remove(url);
+            }
+            changed(url); // another message may show the same file
+        }
+        return ok;
+    }
+
+    /** Asks, then deletes an ICQ message and its files from this phone. */
+    public static void askDelete(final Activity act, final HistoryItem hst, final Runnable done) {
+        StringBuilder text = new StringBuilder(Locale.getString("s_delete_message_ask"));
+        List<File> files = icqFiles(hst);
+        if (!files.isEmpty()) {
+            text.append("\n\n").append(Locale.getString("s_delete_message_file"));
+            for (File f : files) {
+                text.append("\n").append(f.getName());
+            }
+        }
+        int pad = (int) (6 * act.getResources().getDisplayMetrics().density);
+        android.widget.LinearLayout box = new android.widget.LinearLayout(act);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        TextView info = new TextView(act);
+        info.setText(text);
+        info.setTextColor(-1);
+        info.setTextSize(16.0f);
+        info.setPadding(pad, pad, pad, pad);
+        box.addView(info);
+        final String url = sentFile(hst);
+        final android.widget.CheckBox server = url == null ? null : new ru.ivansuper.jasmin.ui.MCheckBox(act);
+        if (server != null) {
+            server.setText(Locale.getString("s_delete_message_server"));
+            box.addView(server);
+        }
+        final android.app.Dialog[] d = new android.app.Dialog[1];
+        d[0] = ru.ivansuper.jasmin.dialogs.DialogBuilder.createYesNo(act, box, 0, Locale.getString("s_delete_message"),
+                Locale.getString("s_yes"), Locale.getString("s_no"), new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        d[0].dismiss();
+                        if (server != null && server.isChecked()) {
+                            deleteOnServer(act, hst, url, done);
+                        } else {
+                            deleteHere(hst, done);
+                        }
+                    }
+                }, new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        d[0].dismiss();
+                    }
+                }, false);
+        d[0].show();
+    }
+
+    /** The link of a file we sent through the upload site of this very account, else null: only that one can be deleted there. */
+    private static String sentFile(HistoryItem hst) {
+        String url = !JExtras.OMEMO || hst.direction != 0 ? null : icqFileLink(hst);
+        return url != null && OscarUpload.mediaSite(url).equals(OscarUpload.siteOf(hst.contact.profile.network)) ? url : null;
+    }
+
+    private static void deleteHere(HistoryItem hst, Runnable done) {
+        boolean gone = deleteIcqFiles(hst);
+        hst.contact.deleteMessage(hst);
+        resources.service.handleChatNeedRebuild(hst.contact);
+        done.run();
+        if (!gone) {
+            resources.service.showToast(Locale.getString("s_delete_message_failed"), 1);
+        }
+    }
+
+    /** First from the site, then here; when the site cannot be reached or refuses, all stays, to be tried again. */
+    private static void deleteOnServer(final Activity act, final HistoryItem hst, final String url, final Runnable done) {
+        final android.app.Dialog progress = ru.ivansuper.jasmin.dialogs.DialogBuilder.createProgress(act, Locale.getString("s_please_wait"), false);
+        progress.show();
+        final ICQProfile p = hst.contact.profile;
+        worker.execute(() -> {
+            String said = null;
+            boolean ok = true;
+            try {
+                if (!OscarUpload.delete(OscarUpload.mediaSite(url), p.ID, p.password, OscarUpload.mediaId(url))) {
+                    said = Locale.getString("s_delete_message_not_there");
+                }
+            } catch (Throwable e) {
+                Log.w(TAG, "deleting from the site: " + e);
+                ok = false;
+                said = Locale.getString("s_delete_message_not_server") + "\n" + e.getMessage();
+            }
+            final boolean deleted = ok;
+            final String toast = said;
+            ui.post(() -> {
+                try {
+                    progress.dismiss();
+                } catch (Exception ignored) { // its screen is gone
+                }
+                if (deleted) {
+                    deleteHere(hst, done);
+                }
+                if (toast != null) {
+                    resources.service.showToast(toast, 1);
+                }
+            });
+        });
+    }
+
     // ------------------------------------------------------------------ the chat
 
     /** Shows (or hides) the file line and the picture of a message. Main thread. */
@@ -219,6 +376,25 @@ public final class JabberFiles {
         picture.setImageBitmap(b);
         picture.setVisibility(b == null ? View.GONE : View.VISIBLE);
         picture.setOnClickListener(tap);
+        // a long press is one on the message, as beside the file: its menu
+        View.OnLongClickListener menu = new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                android.view.ViewParent list = msg.getParent();
+                if (!(list instanceof android.widget.ListView)) {
+                    return false;
+                }
+                android.widget.ListView l = (android.widget.ListView) list;
+                int at = l.getPositionForView(msg);
+                if (at < 0 || l.getOnItemLongClickListener() == null) {
+                    return false;
+                }
+                l.getOnItemLongClickListener().onItemLongClick(l, msg, at, l.getItemIdAtPosition(at));
+                return true;
+            }
+        };
+        line.setOnLongClickListener(menu);
+        picture.setOnLongClickListener(menu);
     }
 
     private static String size(long n) {
@@ -236,6 +412,7 @@ public final class JabberFiles {
                 return;
             }
             failed.remove(url);
+            dropped.remove(url);
         }
         changed(url);
         worker.execute(() -> {
@@ -248,6 +425,10 @@ public final class JabberFiles {
             }
             synchronized (busy) {
                 busy.remove(url);
+                if (dropped.remove(url)) {
+                    //noinspection ResultOfMethodCallIgnored
+                    f.delete();
+                }
                 if (!ok) {
                     failed.add(url);
                 }

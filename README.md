@@ -25,6 +25,7 @@ ICQ messages can be encrypted end-to-end: see [ENCRYPTION.md](ENCRYPTION.md).
 - Account names: give an account your own name, shown on the main screen
 - The password can be up to 16 digits
 - Backup and restore of accounts and settings
+- Deleting OSCAR/ICQ messages and their files from the phone, and files you sent from the upload server
 
 ## Integration with Jimm.Online
 
@@ -32,6 +33,7 @@ ICQ messages can be encrypted end-to-end: see [ENCRYPTION.md](ENCRYPTION.md).
 - Support for image, video and voice message transfer using Jimm.Online HTTP Upload
 - Voice calls work between the following OSCAR/ICQ clients: Jimm (the one from Jimm.Online, not all
   Jimm versions), JasmineNG and QipIM-Android
+- Deleting files you sent from the Jimm.Online server
 
 ## Voice calls for OSCAR/ICQ accounts
 
@@ -53,6 +55,17 @@ When you send a file, the app uses:
 
 Without either of them files cannot be sent. Files can still be received; if the sender offers a
 direct transfer, the app tries it, but it will most likely fail.
+
+## Deleting messages and files in OSCAR/ICQ chats
+
+Long-press a message in the chat or in the full history and choose **Delete message**.
+
+- The message is deleted from this phone only; the other person still has it.
+- The attached file is deleted too, if it was received or is the app's own copy of a sent one. Your
+  original file is not touched.
+- For a file you sent through the HTTP Upload server, tick **Delete from the server too** to delete
+  it there for both people. If the server cannot be reached or refuses, nothing is deleted. A copy
+  the other person has already downloaded stays with them.
 
 ## Building
 

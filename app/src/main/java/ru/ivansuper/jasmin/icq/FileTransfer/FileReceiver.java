@@ -273,6 +273,7 @@ public class FileReceiver extends FileTransfer {
         SpannableStringBuilder ssb = FileMessage.build(title, this.received_files, true);
         hst.messageS = ssb;
         hst.message = ssb.toString();
+        hst.files = new java.util.ArrayList<>(this.received_files);
         hst.direction = 1;
         hst.contact = this.contact;
         hst.isFileMessage = true;

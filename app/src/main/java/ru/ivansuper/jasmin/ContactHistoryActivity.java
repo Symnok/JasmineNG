@@ -361,12 +361,46 @@ public class ContactHistoryActivity extends Activity {
     }
 
 
+    /** An ICQ message can be copied or deleted. */
+    private void messageMenu(final HistoryAdapter adp, final HistoryItem item) {
+        final UAdapter menu = new UAdapter();
+        menu.setMode(2);
+        menu.setTextSize(18);
+        menu.setPadding(15);
+        menu.put(resources.getString("s_copy"), 0);
+        menu.put(resources.getString("s_delete_message"), 1);
+        final Dialog[] d = new Dialog[1];
+        d[0] = DialogBuilder.createWithNoHeader(this, menu, 48, new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                d[0].dismiss();
+                if (menu.getItemId(position) == 1) {
+                    ru.ivansuper.jasmin.jabber.files.JabberFiles.askDelete(ContactHistoryActivity.this, item, new Runnable() {
+                        @Override
+                        public void run() {
+                            adp.remove(item);
+                        }
+                    });
+                    return;
+                }
+                //noinspection deprecation
+                ((ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE)).setText(item.formattedDate + ":\n" + item.message);
+                Toast.makeText(service, resources.getString("s_copied"), Toast.LENGTH_SHORT).show();
+            }
+        });
+        d[0].show();
+    }
+
     private class historyListListener implements AdapterView.OnItemLongClickListener {
 
         @Override
         public boolean onItemLongClick(AdapterView<?> arg0, View arg1, int arg2, long arg3) {
             HistoryAdapter adp = (HistoryAdapter) arg0.getAdapter();
             HistoryItem item = adp.getItem(arg2);
+            if (item.contact != null && !multiquoting) {
+                messageMenu(adp, item);
+                return true;
+            }
             ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
             //noinspection deprecation
             cm.setText(item.formattedDate + ":\n" + item.message);

@@ -257,6 +257,7 @@ public class ICQChatActivity extends Chat {
             adp3.put(resources.getString("s_quote"), 14);
             adp3.put(resources.getString("s_copy_only_text"), 18);
             adp3.put(resources.getString("s_quote_only_text"), 17);
+            adp3.put(resources.getString("s_delete_message"), 20);
             return DialogBuilder.createWithNoHeader(this.ACTIVITY, adp3, 48, new chatMenuListener(adp3));
         }
         return ad;
@@ -1183,6 +1184,14 @@ public class ICQChatActivity extends Chat {
                 case 19:
                     ICQChatActivity.this.removeDialog(4);
                     ICQChatActivity.this.showDialog(4);
+                    break;
+                case 20:
+                    JabberFiles.askDelete(ICQChatActivity.this.ACTIVITY, ICQChatActivity.this.chatAdp.getItem(ICQChatActivity.this.last_context_message), new Runnable() {
+                        @Override
+                        public void run() {
+                            ICQChatActivity.this.chatAdp.refreshList();
+                        }
+                    });
                     break;
                 case 18:
                     HistoryItem item4 = ICQChatActivity.this.chatAdp.getItem(ICQChatActivity.this.last_context_message);
