@@ -4,6 +4,10 @@ Dalvik <= 1.6 can reject an entire class for a reference to an unavailable API.
 Unlike lint, an if (SDK_INT >= ...) inside that class is not an exemption here.
 Isolated nested ApiN classes (and their anonymous children) have minimum N.
 Run after compiling; this supplements lint and is not a device/emulator test.
+
+JasmineNG's lite edition needs Android 2.3 (API 9). Dalvik there rejects only the call to a missing API,
+not its class, and lint checks those calls; so the class-wide audit runs only while MIN_API is below 5
+(Android 2.0). Its self-test still runs, and the APK checks always do.
 """
 import argparse
 import io
@@ -98,7 +102,7 @@ def audit(classes, api):
     errors = []
     for name, c in sorted(classes.items()):
         match = re.search(r'\$Api(\d+)(?:\$|$)', name)
-        minimum = int(match.group(1)) if match else 4
+        minimum = int(match.group(1)) if match else MIN_API
         for typ in c['types']:
             typ = typ.lstrip('[').removeprefix('L').removesuffix(';') if typ.startswith('[') else typ
             # Java 8 bootstrap metadata only; D8 desugars lambdas before producing DEX.
@@ -111,6 +115,9 @@ def audit(classes, api):
             if version and version > minimum:
                 errors.append(f'{name}: {owner}.{member}{desc} needs API {version}, class minimum {minimum}')
     return sorted(set(errors))
+
+
+MIN_API = 9  # Android 2.3, the lite edition's minSdk
 
 
 def built_apk(variant):
@@ -128,13 +135,16 @@ def main():
     args = parser.parse_args()
     sdk = Path(os.environ.get('ANDROID_HOME', os.environ.get('ANDROID_SDK_ROOT', Path.home() / 'AppData/Local/Android/Sdk')))
     api = load_api(sdk / 'platforms/android-32/data/api-versions.xml')
-    directory = ROOT / 'app/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes'
+    directory = ROOT / 'app/build/intermediates/javac/liteDebug/compileLiteDebugJavaWithJavac/classes'
     classes = dict(read_class(p.read_bytes()) for p in directory.rglob('*.class'))
-    if not classes: raise SystemExit('Compile :app:assembleDebug first')
-    errors = audit(classes, api)
-    if errors: raise SystemExit('\n'.join(errors))
-    print(f'PASS: {len(classes)} compiled classes checked for isolated post-API-4 references')
-    apk = built_apk('debug')
+    if not classes: raise SystemExit('Compile :app:assembleLiteDebug first')
+    if MIN_API < 5:
+        errors = audit(classes, api)
+        if errors: raise SystemExit('\n'.join(errors))
+        print(f'PASS: {len(classes)} compiled classes checked for isolated post-API-{MIN_API} references')
+    else:
+        print(f'SKIP: class-wide audit (Dalvik on API {MIN_API} rejects only the call itself; lint checks calls)')
+    apk = built_apk('lite/debug')
     with zipfile.ZipFile(apk) as archive:
         dex = [name for name in archive.namelist() if name.endswith('.dex')]
         assert dex == ['classes.dex'], 'Donut needs a single DEX without a multidex loader'
@@ -143,23 +153,23 @@ def main():
     aapt = build_tools / ('aapt.exe' if os.name == 'nt' else 'aapt')
     signer = build_tools / ('apksigner.bat' if os.name == 'nt' else 'apksigner')
     badging = subprocess.check_output([str(aapt), 'dump', 'badging', str(apk)], text=True, encoding='utf-8')
-    assert "sdkVersion:'4'" in badging, 'APK must declare API 4'
-    subprocess.run([str(signer), 'verify', '--min-sdk-version', '4', str(apk)], check=True)
-    print('PASS: APK declares API 4, contains a single DEX 035, and its signature verifies for API 4')
+    assert f"sdkVersion:'{MIN_API}'" in badging, f'APK must declare API {MIN_API}'
+    subprocess.run([str(signer), 'verify', '--min-sdk-version', str(MIN_API), str(apk)], check=True)
+    print(f'PASS: APK declares API {MIN_API}, contains a single DEX 035, and its signature verifies for API {MIN_API}')
     if args.self_test:
         work = ROOT / 'build/compatibility/api-audit-self-test'
         work.mkdir(parents=True, exist_ok=True)
         source = work / 'Unsafe.java'
         source.write_text('''class Unsafe {
-    boolean empty(String s) { return android.os.Build.VERSION.SDK_INT >= 9 && s.isEmpty(); }
-    static class Api9 { boolean empty(String s) { return s.isEmpty(); } }
+    Object tag(String s) { return android.os.Build.VERSION.SDK_INT >= 21 ? java.util.Locale.forLanguageTag(s) : null; }
+    static class Api21 { Object tag(String s) { return java.util.Locale.forLanguageTag(s); } }
 }''', encoding='utf-8')
         javac = str(Path(os.environ['JAVA_HOME']) / 'bin/javac') if 'JAVA_HOME' in os.environ else 'javac'
         subprocess.run([javac, '--release', '8', '-cp', str(sdk / 'platforms/android-32/android.jar'), str(source)], check=True)
         fixtures = dict(read_class(p.read_bytes()) for p in work.glob('*.class'))
         failures = audit(fixtures, api)
-        assert len(failures) == 1 and failures[0].startswith('Unsafe: java/lang/String.isEmpty'), failures
-        print('PASS: SDK-guarded unsafe reference detected; isolated API-9 class accepted')
+        assert len(failures) == 1 and failures[0].startswith('Unsafe: java/util/Locale.forLanguageTag'), failures
+        print('PASS: SDK-guarded unsafe reference detected; isolated API-21 class accepted')
 
 
 if __name__ == '__main__':

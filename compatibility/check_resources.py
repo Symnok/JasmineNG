@@ -102,11 +102,11 @@ def built_apk(variant):
 
 def check(variant):
     if variant == 'debug':
-        directory = ROOT / 'app/build/intermediates/linked_resources_binary_format/debug/processDebugResources'
-        apk = built_apk('debug')
+        directory = ROOT / 'app/build/intermediates/linked_resources_binary_format/liteDebug/processLiteDebugResources'
+        apk = built_apk('lite/debug')
     else:
-        directory = ROOT / 'app/build/intermediates/optimized_processed_res/release/optimizeReleaseResources'
-        apk = built_apk('release')
+        directory = ROOT / 'app/build/intermediates/optimized_processed_res/liteRelease/optimizeLiteReleaseResources'
+        apk = built_apk('lite/release')
     candidates = list(directory.glob('*.ap_'))
     assert len(candidates) == 1, f'Build {variant} first'
     check_packaging(apk)

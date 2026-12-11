@@ -2,7 +2,6 @@ package ru.ivansuper.jasmin.jabber.calls;
 
 import ru.ivansuper.jasmin.jabber.omemo.XmlStream;
 
-import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.HashMap;
@@ -69,17 +68,17 @@ final class Scram {
         if (iters < 1 || iters > 10000000) {
             throw new Exception("the server's SCRAM iteration count is not acceptable");
         }
-        byte[] salted = pbkdf2(password.getBytes(StandardCharsets.UTF_8), salt, (int) iters);
-        byte[] clientKey = hmac(salted, "Client Key".getBytes(StandardCharsets.US_ASCII));
+        byte[] salted = pbkdf2(password.getBytes("UTF-8"), salt, (int) iters);
+        byte[] clientKey = hmac(salted, "Client Key".getBytes("US-ASCII"));
         byte[] storedKey = MessageDigest.getInstance(hash).digest(clientKey);
         String withoutProof = "c=biws,r=" + r; // biws = base64("n,,")
-        byte[] authMessage = (bare + "," + serverFirst + "," + withoutProof).getBytes(StandardCharsets.UTF_8);
+        byte[] authMessage = (bare + "," + serverFirst + "," + withoutProof).getBytes("UTF-8");
         byte[] sig = hmac(storedKey, authMessage);
         byte[] proof = new byte[clientKey.length];
         for (int i = 0; i < proof.length; i++) {
             proof[i] = (byte) (clientKey[i] ^ sig[i]);
         }
-        serverSig = hmac(hmac(salted, "Server Key".getBytes(StandardCharsets.US_ASCII)), authMessage);
+        serverSig = hmac(hmac(salted, "Server Key".getBytes("US-ASCII")), authMessage);
         return withoutProof + ",p=" + XmlStream.base64(proof);
     }
 

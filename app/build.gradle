@@ -51,7 +51,8 @@ android {
 
     defaultConfig {
         applicationId "org.jasmineng"
-        minSdk 4
+        // Android 2.3; the lite edition is tested on it (it was 4, Android 1.6, in JasmineIM)
+        minSdk 9
         //noinspection ExpiredTargetSdkVersion
         targetSdk 36
         // from version.txt (see the top of this file)
@@ -94,7 +95,7 @@ android {
     }
 
     // Two editions from this one code base, same package id and key (either replaces the other), as in QipIM:
-    //   lite  - no voice calls, no native code: installs on every phone the app supports
+    //   lite  - no voice calls, no native code: Android 2.3 and later
     //   voice - Jabber voice calls (WebRTC, native ARM code): Android 6 and later
     flavorDimensions = ['edition']
     productFlavors {

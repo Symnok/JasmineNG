@@ -23,7 +23,7 @@ def main():
     parser.add_argument("--core-only", action="store_true", help="Compile the pure Java core without Android SDK")
     parser.add_argument("--extended", action="store_true", help="Also test application models; requires compiled app and Android SDK")
     parser.add_argument("--self-test", action="store_true", help="Verify that an intentional XML regression is detected")
-    parser.add_argument("--classes", type=Path, default=ROOT / "app/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes")
+    parser.add_argument("--classes", type=Path, default=ROOT / "app/build/intermediates/javac/liteDebug/compileLiteDebugJavaWithJavac/classes")
     args = parser.parse_args()
     if args.extended and args.core_only:
         parser.error("--extended requires the full application classes")
@@ -63,7 +63,7 @@ def main():
         core += [package / (name + ".java") for name in ["xml_utils", "xmpp_utils", "Parser", "XMLPacket", "PacketHandler", "ServerList", "dns/DnsSrvResolver", "bytestreams/Socks5SocketFactory"]]
         subprocess.run([javac, "-encoding", "UTF-8", "--release", "8", "-cp", str(runner), "-d", str(args.classes), *map(str, core)], check=True)
     if not args.classes.is_dir():
-        raise SystemExit("Compile :app:assembleDebug first, or pass --classes DIRECTORY")
+        raise SystemExit("Compile :app:assembleLiteDebug first, or pass --classes DIRECTORY")
     recovered = run("recovered", args.classes)
     if original != recovered:
         diff = list(difflib.unified_diff(original, recovered, fromfile="original", tofile="recovered"))

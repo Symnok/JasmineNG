@@ -40,7 +40,7 @@ def members(data):
 
 
 def check(root):
-    classes = root / "app/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes"
+    classes = root / "app/build/intermediates/javac/liteDebug/compileLiteDebugJavaWithJavac/classes"
     errors = []
     total = 0
     with zipfile.ZipFile(root / "compatibility/fixtures/Jasmine_BLOB.jar") as jar:

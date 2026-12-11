@@ -16,7 +16,8 @@ sources: that would make differential testing meaningless.
 - SHA-256: `8be9a7514ff6a3c0c334088a3aac4ed121ff00231ffa5cad74ea0784745e3927`.
 - Existing compression-table assets are used unchanged by both implementations.
 - The blob recovery kept the original SDK settings. The subsequent
-  [Android 1.6 compatibility change](ANDROID_1_6.md) lowers minSdk from 10 to 4;
+  [Android 1.6 compatibility change](ANDROID_1_6.md) lowers minSdk from 10 to 4 (JasmineNG raised it to 9, Android 2.3, for its lite edition;
+  the checks below use the lite edition's builds);
   compileSdk 32, targetSdk 32, application ID and branding are unchanged.
 
 ## Run

@@ -46,7 +46,8 @@ jobs:
       # android-36 to build (compileSdk); android-32 for the compatibility checks
       - run: sdkmanager 'platforms;android-36' 'platforms;android-32' 'build-tools;34.0.0'
       - run: bash gradlew :app:assembleDebug :app:assembleRelease --console=plain
-      - run: bash gradlew :app:lintDebug -PlegacyApiCheck --console=plain
+      # two editions: lite (Android 2.3+) and voice (Android 6+)
+      - run: bash gradlew :app:lintLiteDebug :app:lintVoiceDebug -PlegacyApiCheck --console=plain
       - run: python compatibility/check_android_api.py --self-test
       - run: python compatibility/check_resources.py
       - run: python compatibility/check_api.py
