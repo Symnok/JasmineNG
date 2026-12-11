@@ -46,7 +46,8 @@ The APKs are copied to `builds/`.
 ## This version
 
 - **Symnok ([@Symnok](https://github.com/Symnok))**: JasmineNG, and the version of Jasmine IM it is
-  based on, [Symnok/JasmineIM](https://github.com/Symnok/JasmineIM)
+  based on, [Symnok/JasmineIM](https://github.com/Symnok/JasmineIM) and the version of QipIM it is based on 
+  [Symnok/JasmineIM](https://github.com/Symnok/QipIM-Android)
 
 ## License
 
