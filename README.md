@@ -26,6 +26,34 @@ ICQ messages can be encrypted end-to-end: see [ENCRYPTION.md](ENCRYPTION.md).
 - The password can be up to 16 digits
 - Backup and restore of accounts and settings
 
+## Integration with Jimm.Online
+
+- Support for the Jimm.Online TURN server for voice calls
+- Support for image, video and voice message transfer using Jimm.Online HTTP Upload
+- Voice calls work between the following OSCAR/ICQ clients: Jimm (the one from Jimm.Online, not all
+  Jimm versions), JasmineNG and QipIM-Android
+
+## Voice calls for OSCAR/ICQ accounts
+
+The app supports OSCAR-based voice calls. A call can use one of the following:
+
+- the TURN server of the OSCAR service itself (Jimm.Online)
+- your own TURN server
+- the STUN and TURN servers of a Jabber account selected in the app's settings
+
+See **OSCAR/ICQ Voice Calls** in the settings. An OSCAR/ICQ account can also have its own setting:
+see **Relay for voice calls** in the account's profile.
+
+## File transfer for OSCAR/ICQ accounts
+
+When you send a file, the app uses:
+
+1. the HTTP Upload server, if it is enabled for the account
+2. otherwise the ARS Proxy, if one is set
+
+Without either of them files cannot be sent. Files can still be received; if the sender offers a
+direct transfer, the app tries it, but it will most likely fail.
+
 ## Building
 
 You need JDK 21 and the Android SDK.
@@ -48,6 +76,13 @@ The APKs are copied to `builds/`.
 - **Symnok ([@Symnok](https://github.com/Symnok))**: JasmineNG, and the version of Jasmine IM it is
   based on, [Symnok/JasmineIM](https://github.com/Symnok/JasmineIM) and the version of QipIM it is based on 
   [Symnok/QipIM-Android](https://github.com/Symnok/QipIM-Android)
+
+## Disclaimer
+
+JasmineNG is not affiliated with, endorsed by or sponsored by Mail.Ru Group, QIP or AOL.
+
+ICQ, AOL, QIP, Mail.Ru and all other product names, logos and brands are trademarks or registered
+trademarks of their respective owners. They are used for identification purposes only.
 
 ## License
 
